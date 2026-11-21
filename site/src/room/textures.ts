@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { projects } from '../data/content'
-import { pub } from '../data/publish'
+import { isPublicProject, pub } from '../data/publish'
 
 // Small canvas-drawn textures, so the room needs no image files.
 
@@ -579,7 +579,7 @@ export function codeEditorTexture() {
 
 /** The monitor = Work: a database client querying my projects (the real ones, from content.ts). */
 export function monitorTexture() {
-  const rows = projects.map((p) => [p.title, pub(p.role) || '—', pub(p.year) || '—', pub(p.status) || 'shipped'])
+  const rows = projects.filter(isPublicProject).map((p) => [p.title, pub(p.role) || '—', pub(p.year) || '—', pub(p.status) || 'shipped'])
   const draw = (g: CanvasRenderingContext2D) => {
     g.fillStyle = '#161210'
     g.fillRect(0, 0, 1024, 576)

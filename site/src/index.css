@@ -17,6 +17,14 @@
   --line: #e6ddd0;
   --chip: #f1eadf;
   --bg: #efe2cf;
+  /* one-offs with a single job (see DESIGN.md) */
+  --term-green: #7fe0a0;
+  --term-red: #ff8a80;
+  --traffic-red: #ff5f57;
+  --traffic-yellow: #febc2e;
+  --traffic-green: #28c840;
+  --tb-green: #2e6b5e; /* TagaBaybay's output */
+  --focus: var(--tungsten);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -83,6 +91,16 @@ code,
   text-decoration: none;
   cursor: pointer;
   transition: transform 0.15s, box-shadow 0.15s;
+}
+/* One focus style for every control (DESIGN.md › Components › Focus) */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+/* on paper (darkroom windows, the press kit) tungsten is too faint: use the printed REC red */
+.window :focus-visible,
+.sv :focus-visible {
+  outline-color: var(--accent);
 }
 .btn:hover {
   transform: translateY(-1px);
@@ -335,6 +353,59 @@ code,
   inset: 0;
   pointer-events: none;
   overflow: hidden;
+}
+/* Keyboard list of the room's objects (room/RoomKeys.tsx): out of sight until it has focus */
+.room-keys {
+  position: absolute;
+  top: calc(var(--bar-h, 56px) + 14px);
+  left: 18px;
+  z-index: 5;
+  pointer-events: auto;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.room-keys:focus-within {
+  clip-path: none;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  padding: 12px 12px 10px;
+  background: rgba(11, 10, 9, 0.88);
+  border: 1px solid rgba(244, 234, 216, 0.18);
+}
+.room-keys__title {
+  margin: 0 0 8px;
+  color: var(--tungsten);
+  font: 500 11px var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.room-keys ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 2px;
+}
+.room-keys__btn {
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  background: none;
+  color: var(--cream);
+  font: 500 12px var(--mono);
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.room-keys__btn:hover,
+.room-keys__btn:focus-visible {
+  color: var(--night);
+  background: var(--subtitle);
+  outline-offset: 0;
 }
 .room-label-anchor {
   position: absolute;
@@ -825,6 +896,14 @@ code,
   .leader__sweep {
     animation: none;
   }
+  /* everything else comes to rest at once (end states kept, so nothing stays hidden) */
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 @media (max-width: 720px) {
@@ -849,6 +928,11 @@ code,
     left: 18px;
     bottom: auto;
     top: 64px;
+  }
+  /* the room's top bar on a phone: just the REC light, so it fits on one line beside the slate
+     and the lower third never lands on it */
+  .hud .slug > span:last-child {
+    display: none;
   }
   .lower-third__name {
     font-size: 19px;
@@ -1035,7 +1119,7 @@ code,
 .desktop__hello {
   font: 400 64px/1 var(--display);
   letter-spacing: -0.01em;
-  margin-bottom: 10px;
+  margin: 0 0 10px;
 }
 .desktop__hello em {
   color: var(--tungsten);
@@ -1183,13 +1267,13 @@ code,
   cursor: pointer;
 }
 .traffic__close {
-  background: #ff5f57;
+  background: var(--traffic-red);
 }
 .traffic__min {
-  background: #febc2e;
+  background: var(--traffic-yellow);
 }
 .traffic__max {
-  background: #28c840;
+  background: var(--traffic-green);
 }
 .window:not(.window--active) .traffic__btn {
   background: #cfc8bd;
@@ -1404,7 +1488,7 @@ code,
   font-size: 13px;
 }
 .extra__paper-links a {
-  color: #2e6b5e;
+  color: var(--tb-green);
   font-weight: 600;
 }
 .extra__films {
@@ -1414,7 +1498,7 @@ code,
   line-height: 1.7;
 }
 .extra__films a {
-  color: #2e6b5e;
+  color: var(--tb-green);
   font-weight: 600;
 }
 
@@ -1580,10 +1664,10 @@ code,
   font: inherit;
 }
 .term__line--err {
-  color: #ff8a80;
+  color: var(--term-red);
 }
 .term__prompt {
-  color: #7fe0a0;
+  color: var(--term-green);
 }
 .term__form {
   display: flex;
@@ -1596,7 +1680,7 @@ code,
   background: transparent;
   color: inherit;
   font: inherit;
-  caret-color: #7fe0a0;
+  caret-color: var(--term-green);
 }
 
 /* ---------- simple version: the press kit ---------- */

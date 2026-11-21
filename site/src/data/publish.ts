@@ -13,6 +13,9 @@ export function pub(s: string | undefined): string {
 /** Only the finished entries of a list. */
 export const pubList = (xs: string[] | undefined) => (xs ?? []).map(pub).filter(Boolean)
 
+/** A project goes on the public pages once it has at least one finished summary paragraph. */
+export const isPublicProject = (p: { summary: string[] }) => pubList(p.summary).length > 0
+
 /** A link is real if it points somewhere specific (not a bare placeholder like https://github.com/). */
 export const realLink = (l: Link) => {
   try {

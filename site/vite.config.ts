@@ -1,6 +1,6 @@
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { basename, resolve } from 'node:path'
 
 /** Dev-only endpoint: POST /__save?name=x.glb writes the body to ../blender/x.glb (used by the room exporter). */
@@ -30,6 +30,8 @@ function saveEndpoint(): Plugin {
 export default defineConfig({
   base: './',
   plugins: [react(), saveEndpoint()],
+  // Resume links only show once site/public/resume.pdf exists, so visitors never hit a dead link.
+  define: { __HAS_RESUME__: JSON.stringify(existsSync(resolve(__dirname, 'public/resume.pdf'))) },
   // The 3D room (three.js + post-processing incl. SMAA) is one lazily loaded ~1.4 MB chunk (~455 kB gzipped); that is expected.
   build: { chunkSizeWarningLimit: 1500 },
 })

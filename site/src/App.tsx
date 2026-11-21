@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { reducedMotion } from './reducedMotion'
 import { letterboxd, papers, profile, roomExtras, TMDB_CREDIT } from './data/content'
 import { pub, pubList } from './data/publish'
 import Desktop, { type AppId } from './desktop/Desktop'
@@ -31,7 +32,7 @@ function hasWebGL() {
 let gliding = false
 function glideTo(el: HTMLElement, top: number, done?: () => void, ms = 1050) {
   if (top > 0) setLandingPaused(true) // stop drawing the room before the first frame moves
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (reducedMotion()) {
     el.scrollTop = top
     setLandingPaused(top > 0)
     return void done?.()
@@ -139,6 +140,15 @@ function useLandingSnap(scroller: React.RefObject<HTMLDivElement | null>, active
         glideTo(el, el.scrollTop > top * 0.35 ? top : 0, () => (quietUntil = performance.now() + 450), 700)
       }, 160)
     }
+    // Keyboard: Tab into the simple version (or Shift+Tab back to the welcome screen) moves the
+    // page there too, so the focused control is never off-screen.
+    const onFocusIn = (e: FocusEvent) => {
+      const t = e.target as HTMLElement
+      if (gliding) return
+      if (t.closest('#simple') && el.scrollTop < simpleTop() - 2) go(1)
+      else if (t.closest('.welcome') && el.scrollTop > 2) go(-1)
+    }
+    el.addEventListener('focusin', onFocusIn)
     el.addEventListener('wheel', onWheel, { passive: false })
     el.addEventListener('touchstart', onTouchStart, { passive: true })
     el.addEventListener('touchmove', onTouchMove, { passive: false })
@@ -146,6 +156,7 @@ function useLandingSnap(scroller: React.RefObject<HTMLDivElement | null>, active
     window.addEventListener('keydown', onKey)
     return () => {
       clearTimeout(settle)
+      el.removeEventListener('focusin', onFocusIn)
       el.removeEventListener('wheel', onWheel)
       el.removeEventListener('touchstart', onTouchStart)
       el.removeEventListener('touchmove', onTouchMove)
@@ -311,6 +322,21 @@ export default function App() {
     return () => io.disconnect()
   }, [view])
 
+  // An object's card: focus its close button when it opens, Esc closes it, and focus goes back
+  // to wherever it was (e.g. the room's keyboard list) when it closes.
+  const extraClose = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (!extra) return
+    const before = document.activeElement as HTMLElement | null
+    extraClose.current?.focus()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setExtra(null)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      if (before?.isConnected) before.focus()
+    }
+  }, [extra])
+
   // Escape steps back out of the corkboard close-up; leaving the room resets it.
   useEffect(() => {
     if (!focus) return
@@ -453,9 +479,11 @@ export default function App() {
               <button className="btn btn--cine" onClick={() => setView('arriving')} autoFocus>
                 <span aria-hidden>▶</span> Enter the room
               </button>
-              <a className="btn btn--ghost" href={RESUME_URL} target="_blank" rel="noreferrer">
-                Resume ↗
-              </a>
+              {__HAS_RESUME__ && (
+                <a className="btn btn--ghost" href={RESUME_URL} target="_blank" rel="noreferrer">
+                  Resume ↗
+                </a>
+              )}
             </div>
           </div>
           <footer className="cine-bar cine-bar--bottom">
@@ -503,9 +531,11 @@ export default function App() {
             </div>
             <div className="hud__actions">
               <ScenesSlate found={guide.found} onReplay={() => setCommentaryOn(true)} />
-              <a className="btn btn--ghost btn--sm" href={RESUME_URL} target="_blank" rel="noreferrer">
-                Resume ↗
-              </a>
+              {__HAS_RESUME__ && (
+                <a className="btn btn--ghost btn--sm" href={RESUME_URL} target="_blank" rel="noreferrer">
+                  Resume ↗
+                </a>
+              )}
               <button
                 className="btn btn--ghost btn--sm"
                 onClick={() => {
@@ -576,7 +606,7 @@ export default function App() {
                   Scene · <b>{extra}</b>
                 </span>
               </div>
-              <button className="extra__close" onClick={() => setExtra(null)} aria-label="Close">
+              <button ref={extraClose} className="extra__close" onClick={() => setExtra(null)} aria-label="Close">
                 ×
               </button>
               <h3>{card.title}</h3>

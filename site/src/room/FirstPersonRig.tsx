@@ -1,6 +1,7 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
+import { reducedMotion } from '../reducedMotion'
 import { landingMotion } from './landingMotion'
 import { SEAT_EYE } from './layout'
 import { currentScreen, focusTargets, type FocusId, updatePortal } from './screenPortal'
@@ -298,13 +299,15 @@ export default function FirstPersonRig({
     const dt = ms.dt
     const p = pointer.current
     const settled = () => (ms.idle = true) // nothing left to animate: next frame starts fresh
+    // Reduced motion: no drift or glance, cut the fly-in, and make every other move short and direct.
+    const calm = reducedMotion()
 
     // ---- leaning in / out: one continuous, eased move ----
     if (mode === 'entering' || mode === 'leaving') {
       ms.branch = 'lean'
       const l = lean.current
       if (!screenPose()) return
-      l.t = THREE.MathUtils.clamp(l.t + ((mode === 'entering' ? 1 : -1) * dt) / LEAN_SECONDS, 0, 1)
+      l.t = THREE.MathUtils.clamp(l.t + ((mode === 'entering' ? 1 : -1) * dt) / (calm ? 0.25 : LEAN_SECONDS), 0, 1)
       const e = easeInOutCubic(l.t)
       camera.position.lerpVectors(tmp.seatPos, tmp.endPos, e)
       camera.quaternion.slerpQuaternions(tmp.seatQ, tmp.endQ, e)
@@ -331,13 +334,14 @@ export default function FirstPersonRig({
       // scrolling to the simple version: hold still and stop drawing (no React re-render needed)
       if (landingMotion.paused) return void settled()
       // own clock (dt is clamped), so pausing the room while you scroll doesn't make the drift jump
-      const t = (landingTime.current += dt)
+      const t = calm ? 0 : (landingTime.current += dt)
       const drift = Math.sin(t * 0.18) * 0.35
       tmp.look.copy(landingPos).sub(LANDING_TARGET).applyAxisAngle(camera.up, drift).add(LANDING_TARGET)
       tmp.look.y += Math.sin(t * 0.23) * 0.15
       camera.position.copy(tmp.look)
       camera.lookAt(LANDING_TARGET)
       lensShift(1)
+      if (calm) return void settled() // one still frame
       state.invalidate()
       return
     }
@@ -346,7 +350,7 @@ export default function FirstPersonRig({
     if (intro === 'arriving') {
       ms.branch = 'arriving'
       const a = arrive.current
-      a.t = Math.min(1, a.t + dt / ARRIVE_SECONDS)
+      a.t = calm ? 1 : Math.min(1, a.t + dt / ARRIVE_SECONDS)
       const e = easeInOutCubic(a.t)
       seatPose()
       // quadratic Bézier from the outside view, via a point inside the room, to the seat
@@ -371,7 +375,7 @@ export default function FirstPersonRig({
       if (ms.branch !== 'focus') posV.set(0, 0, 0)
       ms.branch = 'focus'
       p.edgeSince = 0
-      for (const ax of ['x', 'y', 'z'] as const) [camera.position[ax], posV[ax]] = damp(camera.position[ax], tmp.endPos[ax], posV[ax], 0.45, dt)
+      for (const ax of ['x', 'y', 'z'] as const) [camera.position[ax], posV[ax]] = damp(camera.position[ax], tmp.endPos[ax], posV[ax], calm ? 0.08 : 0.45, dt)
       camera.quaternion.slerp(tmp.endQ, 1 - Math.exp(-dt * 5))
       const posDone = camera.position.distanceToSquared(tmp.endPos) < 1e-7 && posV.lengthSq() < 1e-6
       const rotDone = camera.quaternion.angleTo(tmp.endQ) < 1e-3
@@ -412,10 +416,10 @@ export default function FirstPersonRig({
     // Turning between views, plus a small "glance" toward the cursor — all on springs.
     const yawT = ms.devYaw ?? LOOK_YAWS[look]
     const pitchT = LOOK_PITCHES[look]
-    const gxT = p.overCanvas ? THREE.MathUtils.clamp(p.x, -EDGE, EDGE) * 0.12 : 0
-    const gyT = p.overCanvas ? p.y * 0.16 : 0
-    ;[yaw.current, ms.yawV] = damp(yaw.current, yawT, ms.yawV, TURN_TIME, dt)
-    ;[basePitch.current, ms.pitchV] = damp(basePitch.current, pitchT, ms.pitchV, TURN_TIME, dt)
+    const gxT = p.overCanvas && !calm ? THREE.MathUtils.clamp(p.x, -EDGE, EDGE) * 0.12 : 0
+    const gyT = p.overCanvas && !calm ? p.y * 0.16 : 0
+    ;[yaw.current, ms.yawV] = damp(yaw.current, yawT, ms.yawV, calm ? 0.06 : TURN_TIME, dt)
+    ;[basePitch.current, ms.pitchV] = damp(basePitch.current, pitchT, ms.pitchV, calm ? 0.06 : TURN_TIME, dt)
     ;[ms.gx, ms.gxV] = damp(ms.gx, gxT, ms.gxV, GLANCE_TIME, dt)
     ;[ms.gy, ms.gyV] = damp(ms.gy, gyT, ms.gyV, GLANCE_TIME, dt)
     const eye = SEAT_EYE

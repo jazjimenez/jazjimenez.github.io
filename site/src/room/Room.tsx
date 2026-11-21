@@ -37,6 +37,7 @@ import {
   WallClock,
 } from './props'
 import BakedScene, { BAKED_GLB, type ClickSpec } from './BakedScene'
+import RoomKeys from './RoomKeys'
 import Shell from './Shell'
 import SunShafts from './SunShafts'
 import { clockFaceTexture } from './textures'
@@ -183,28 +184,29 @@ function BakedRoomScene(p: Props) {
       },
     },
   ]
+  const live: ClickSpec[] =
+    p.intro === 'done'
+      ? clickables.map((c) => ({
+          ...c,
+          hint: c.hint || c.id === p.hintId,
+          onClick: () => {
+            p.onDiscover(c.id)
+            c.onClick()
+          },
+        }))
+      : NO_CLICKS
   return (
     <>
       <FirstPersonRig mode={p.laptopMode} onEntered={p.onEnteredLaptop} onLeft={p.onLeftLaptop} look={p.look} onLookRequest={p.onLookRequest} intro={p.intro} onArrived={p.onArrived} focus={p.focus} />
       <EnvironmentLight night={p.night} />
       <SunShafts strength={p.night ? 0 : p.rainy ? 0.3 : 1} />
+      <RoomKeys clickables={live} active={p.laptopMode === 'seat' && !p.focus} />
       <BakedScene
         night={p.night}
         cozy={p.cozy}
         rainy={p.rainy}
         playing={playing}
-        clickables={
-          p.intro === 'done'
-            ? clickables.map((c) => ({
-                ...c,
-                hint: c.hint || c.id === p.hintId,
-                onClick: () => {
-                  p.onDiscover(c.id)
-                  c.onClick()
-                },
-              }))
-            : NO_CLICKS
-        }
+        clickables={live}
         cutaway={p.intro !== 'done'}
       />
     </>

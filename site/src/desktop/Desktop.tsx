@@ -156,9 +156,9 @@ export default function Desktop({ clock, weather, night, initialApp, onExit, mod
       </div>
 
       <div className="desktop__watermark">
-        <div className="desktop__hello">
+        <h1 className="desktop__hello">
           {setup.hello} <em>{setup.name}</em>
-        </div>
+        </h1>
         <div>{setup.line}</div>
         <div className="desktop__tip">{setup.tip}</div>
       </div>
@@ -184,7 +184,7 @@ export default function Desktop({ clock, weather, night, initialApp, onExit, mod
         {setup.dock.map((app) => {
           const running = wins.some((w) => w.app === app)
           return (
-            <button key={app} className="dock__item" onClick={() => open(app)} title={META[app].title}>
+            <button key={app} className="dock__item" onClick={() => open(app)} title={META[app].title} aria-label={META[app].title}>
               <AppIcon kind={META[app].icon} size={46} />
               <span className="dock__tip">{META[app].title.split(' —')[0]}</span>
               {running && <span className="dock__dot" />}
@@ -192,7 +192,7 @@ export default function Desktop({ clock, weather, night, initialApp, onExit, mod
           )
         })}
         <span className="dock__sep" />
-        <button className="dock__item" onClick={onExit} title="Back to the room">
+        <button className="dock__item" onClick={onExit} title="Back to the room" aria-label="Back to the room">
           <AppIcon kind="room" size={46} />
           <span className="dock__tip">Back to the room</span>
         </button>

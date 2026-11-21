@@ -126,6 +126,12 @@ export function ScenesSlate({ found, onReplay }: { found: string[]; onReplay: ()
     }
     prev.current = found.length
   }, [found.length])
+  useEffect(() => {
+    if (!open) return
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [open])
   return (
     <div className="slate-wrap">
       <button className={`slate${bump ? ' slate--bump' : ''}`} onClick={() => setOpen((o) => !o)} aria-expanded={open}>

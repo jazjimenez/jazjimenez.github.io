@@ -3,7 +3,7 @@
 //    screeners that don't run JavaScript still get the full profile as HTML
 //  • adds schema.org Person data (JSON-LD) and link-preview tags
 //  • writes plain-text copies (profile.md, llms.txt), robots.txt and sitemap.xml
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { createServer } from 'vite'
 
@@ -16,7 +16,7 @@ try {
   const { renderToStaticMarkup } = await import('react-dom/server')
   const { default: Plain } = await vite.ssrLoadModule('/src/plain/Plain.tsx')
   const c = await vite.ssrLoadModule('/src/data/content.ts')
-  const { pub, pubList, realEmail, realLink, shortUrl } = await vite.ssrLoadModule('/src/data/publish.ts')
+  const { isPublicProject, pub, pubList, realEmail, realLink, shortUrl } = await vite.ssrLoadModule('/src/data/publish.ts')
   const { profile, projects, papers, skills, education, credentials, letterboxd } = c
   const site = profile.siteUrl
   const email = realEmail(profile.email)
@@ -59,7 +59,11 @@ try {
     `<meta property="og:title" content="${esc(`${profile.name}: Kwarto ni Jaztin`)}" />`,
     `<meta property="og:description" content="${esc(profile.summary)}" />`,
     `<meta property="og:url" content="${site}" />`,
-    `<meta name="twitter:card" content="summary" />`,
+    `<meta property="og:image" content="${new URL('og.jpg', site)}" />`,
+    `<meta property="og:image:width" content="1200" />`,
+    `<meta property="og:image:height" content="630" />`,
+    `<meta property="og:image:alt" content="${esc(`Kwarto ni Jaztin: a cutaway 3D bedroom with a desk, posters and a bed, beside the name ${profile.name}`)}" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
     `<link rel="alternate" type="text/markdown" href="profile.md" title="Profile (Markdown)" />`,
     ...[person, ...pubs].map((d) => `<script type="application/ld+json">${JSON.stringify(d).replace(/</g, '\\u003c')}</script>`),
     // The app replaces the pre-rendered page as soon as it starts; hide it meanwhile so it doesn't flash.
@@ -80,12 +84,14 @@ try {
   if (email) md.push(`- Email: ${email}`)
   if (profile.phone) md.push(`- Phone: ${profile.phone}`)
   for (const l of links) md.push(`- ${l.label}: ${l.url}`)
-  md.push(`- Website: ${site}`, `- Resume (PDF): ${new URL(profile.resume, site)}`, `- Location: ${profile.location}`, '')
+  md.push(`- Website: ${site}`)
+  if (existsSync(resolve(root, 'public', profile.resume))) md.push(`- Resume (PDF): ${new URL(profile.resume, site)}`)
+  md.push(`- Location: ${profile.location}`, '')
   md.push('## At a glance', '', '- Focus: Backend development, database design, Filipino NLP research')
   if (pub(profile.lookingFor)) md.push(`- Looking for: ${pub(profile.lookingFor)}`)
   md.push(`- Education: ${pub(education[0].degree)}, ${education[0].school}`, `- Languages: ${profile.spokenLanguages.join(', ')}`, '')
   md.push('## Projects', '')
-  for (const p of projects) {
+  for (const p of projects.filter(isPublicProject)) {
     md.push(`### ${p.title}`, '')
     const meta = [pub(p.year), pub(p.role), pub(p.status)].filter(Boolean)
     if (meta.length) md.push(`*${meta.join(' · ')}*`, '')

@@ -1,5 +1,5 @@
 import { credentials, education, letterboxd, papers, profile, projects, skills } from '../data/content'
-import { pub, pubList, realEmail, realLink, shortUrl, telHref } from '../data/publish'
+import { isPublicProject, pub, pubList, realEmail, realLink, shortUrl, telHref } from '../data/publish'
 
 const RESUME_URL = `${import.meta.env.BASE_URL}${profile.resume}`
 
@@ -13,10 +13,13 @@ export default function Plain({ onEnterRoom, webgl }: { onEnterRoom: () => void;
   const email = realEmail(profile.email)
   const links = profile.links.filter(realLink)
   const lookingFor = pub(profile.lookingFor)
-  const work = projects.map((p) => ({ ...p, summary: pubList(p.summary), highlights: pubList(p.highlights), stack: pubList(p.stack) }))
+  const work = projects.filter(isPublicProject).map((p) => ({ ...p, summary: pubList(p.summary), highlights: pubList(p.highlights), stack: pubList(p.stack) }))
   const otherCreds = credentials.filter((c) => pub(c.title) && !papers.some((p) => p.title === c.title) && !/^BS /.test(c.title))
   let n = 0
   const num = () => String(++n).padStart(2, '0')
+  // With WebGL the landing page's "Kwarto ni Jaztin" is the page's h1 and this is a section of it;
+  // on its own (no WebGL, or the pre-rendered HTML crawlers read) the name is the h1.
+  const Name = webgl ? 'h2' : 'h1'
 
   return (
     <main className="sv" aria-label={`${profile.name}: profile`}>
@@ -26,7 +29,7 @@ export default function Plain({ onEnterRoom, webgl }: { onEnterRoom: () => void;
           <span>Press kit · simple version</span>
         </div>
         <p className="sv-kicker">Portfolio · simple version</p>
-        <h1 className="sv-name">{profile.name}</h1>
+        <Name className="sv-name">{profile.name}</Name>
         <p className="sv-role">{profile.headline}</p>
         <ul className="sv-contact" aria-label="Contact">
           {email && (
@@ -49,12 +52,14 @@ export default function Plain({ onEnterRoom, webgl }: { onEnterRoom: () => void;
               </a>
             </li>
           ))}
-          <li>
-            <span className="sv-k">Resume</span>
-            <a href={RESUME_URL} target="_blank" rel="noreferrer">
-              PDF ↗
-            </a>
-          </li>
+          {__HAS_RESUME__ && (
+            <li>
+              <span className="sv-k">Resume</span>
+              <a href={RESUME_URL} target="_blank" rel="noreferrer">
+                PDF ↗
+              </a>
+            </li>
+          )}
         </ul>
         {webgl && (
           <button className="sv-room" onClick={onEnterRoom}>

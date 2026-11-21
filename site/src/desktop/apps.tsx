@@ -59,7 +59,7 @@ export function ProjectApp({ id, open }: { id: string; open: OpenApp }) {
   return (
     <article className="doc">
       {meta && <div className="doc__eyebrow">{meta}</div>}
-      <h1 className="doc__title">{p.title}</h1>
+      <h2 className="doc__title">{p.title}</h2>
       {pub(p.tagline) && <p className="doc__lede">{pub(p.tagline)}</p>}
       {pub(p.status) && <div className="badge">{pub(p.status)}</div>}
       {summary.map((s, i) => (
@@ -145,7 +145,7 @@ export function AboutApp({ open }: { open: OpenApp }) {
           {profile.shortName[0]}
         </div>
         <div>
-          <h1 className="doc__title">{profile.name}</h1>
+          <h2 className="doc__title">{profile.name}</h2>
           <div className="doc__eyebrow">
             {profile.location} · {profile.school}
           </div>
@@ -217,7 +217,7 @@ export function ResumeApp() {
 export function CredentialsApp() {
   return (
     <div className="doc">
-      <h1 className="doc__title">Credentials</h1>
+      <h2 className="doc__title">Credentials</h2>
       <ul className="creds">
         {credentials
           .filter((c) => pub(c.title))
@@ -475,7 +475,7 @@ export function FilmsApp() {
   const m = roomExtras.music
   return (
     <div className="doc">
-      <h1 className="doc__title">Films &amp; music</h1>
+      <h2 className="doc__title">Films &amp; music</h2>
       <h3>My top 4 on Letterboxd</h3>
       <div className="films">
         {letterboxd.favorites.map((film) => (
@@ -514,7 +514,7 @@ export function FilmsApp() {
 export function ContactApp() {
   return (
     <div className="doc">
-      <h1 className="doc__title">Say hello 👋</h1>
+      <h2 className="doc__title">Say hello 👋</h2>
       <p>I'm looking for roles in backend / database engineering and NLP. The fastest way to reach me:</p>
       <div className="doc__actions doc__actions--col">
         {realEmail(profile.email) && (
@@ -532,7 +532,7 @@ export function ContactApp() {
             {l.label} ↗
           </a>
         ))}
-        {!realEmail(profile.email) && profile.links.filter(realLink).length === 0 && (
+        {__HAS_RESUME__ && !realEmail(profile.email) && profile.links.filter(realLink).length === 0 && (
           <a className="btn btn--primary" href={RESUME_URL} target="_blank" rel="noreferrer">
             See my resume ↗
           </a>

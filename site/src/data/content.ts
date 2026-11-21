@@ -50,7 +50,7 @@ export const profile = {
   siteUrl: 'https://jazjimenez.github.io/',
   /** One-paragraph summary: the first thing a recruiter (or an AI screener) reads. */
   summary:
-    'Computer Science student at De La Salle University focused on backend development and database design, with research in Filipino natural language processing. Co-author of TagaBaybay, a rule-based system for respelling English loanwords in Filipino (paper accepted at IEEE TENCON 2026), and author of an undergraduate thesis building a Filipino-English audio-visual speech dataset pipeline. Has also delivered a PostgreSQL-backed database system for a poultry-farm client as QA and analyst on a Scrum team, and built OnRecord, a full-stack music database and forum (Node.js, Express, MongoDB).',
+    'Computer Science student at De La Salle University focused on backend development and database design, with research in Filipino natural language processing. Co-author of TagaBaybay, a rule-based system for respelling English loanwords in Filipino (accepted at IEEE TENCON 2026). Has built a PostgreSQL-backed records system for a poultry-farm client (as QA and analyst on a Scrum team) and OnRecord, a full-stack music database and forum (Node.js, Express, MongoDB). Undergraduate thesis: a dataset pipeline for Filipino-English audio-visual speech recognition.',
   /** What you're looking for. Text in "(TODO …)" is hidden from the public page. */
   lookingFor: 'Backend, database or data engineering roles — internship or entry-level. (TODO: confirm the role types and your availability date)',
   spokenLanguages: ['English', 'Filipino'],
