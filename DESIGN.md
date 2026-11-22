@@ -11,7 +11,7 @@ Tokens live on `:root` in `site/src/index.css`. Pages use the names, never raw v
 | **Title card** | Welcome page | Night, calm: name and Manila time in the bars, the title, one line, one button | `--night`; the bars are transparent and only move during the fly-in |
 | **Set** | Inside the room (HUD over the 3D room) | Out of the way: name card top left, Scenes and Simple version top right, shot list and one hint at the bottom | Transparent over the room, with a soft shade at top and bottom |
 | **Darkroom** | The computer's desktop | Warm, lit by a safelight; windows are paper | Tungsten and safelight gradient; windows `--paper` |
-| **Press kit** | Simple version (`#simple`, no-WebGL, pre-rendered HTML) | Printed, quiet, made to skim | Paper (`.sv` tokens), light only on purpose (it is a printout) |
+| **Press kit** | Simple version (`#simple`, no-WebGL, pre-rendered HTML) | The title card, printed: a top line (*Kwarto ni Jaztin* · simple version, and "Enter the room →" in ink), the name, one line, contact, then plain sections. No strips, scene numbers or red rules. | Paper (`.sv` tokens), light in both colour schemes on purpose (it is a printout) |
 
 ## Color
 
@@ -26,7 +26,7 @@ Tokens live on `:root` in `site/src/index.css`. Pages use the names, never raw v
 | `--subtitle` | `#ffd84d` | Retired from the set (subtitles are cream now); kept for the desktop's few legacy uses |
 | `--accent` | `#c8402a` | REC printed on paper: links and section numbers in the press kit, primary desktop button |
 | `--paper` / `--ink` / `--muted` / `--line` / `--chip` / `--bg` | see `:root` | Darkroom windows. Follow `prefers-color-scheme`. |
-| Inside `.sv`: `--paper` `#f4ead8`, `--ink` `#16120e`, `--ink-2` `#5f564b`, `--rule` `#dccdb2`, `--hot` `#c8402a`, `--amber` `#a8701c` | | Press kit: the same names, re-scoped to the printed page |
+| Inside `.sv`: `--paper` `#f4ead8`, `--ink` `#16120e`, `--ink-2` `#5f564b`, `--rule` ink at 14%, `--hot` `#c8402a`, `--amber` `#a8701c` | | Press kit: the same names, re-scoped to the printed page. Red (`--hot`) only on link hover and the focus ring. |
 | `--term-green` `#7fe0a0` | | Terminal prompt and caret only |
 | `--traffic-red/yellow/green` | macOS window dots | Window controls only |
 
@@ -40,7 +40,7 @@ No violet, no gradient text, no glass panels. The only gradients are light: the 
 |---|---|
 | **Instrument Serif** (`--display`) | Titles and headings: "Kwarto / *ni Jaztin*", press-kit name and section heads, window titles. Italic is the voice of the accent. |
 | **Inter** (`--font`) | Everything people read: body, lede, buttons in the darkroom |
-| **JetBrains Mono** (`--mono`) | Code only: the terminal, the TagaBaybay app, the screens in the room, press-kit labels (`sv-k`). Not for UI chrome on night. |
+| **JetBrains Mono** (`--mono`) | Code only: the terminal, the TagaBaybay app, the screens in the room. Not for UI chrome or labels anywhere. |
 | **Caveat** | Handwriting on corkboard notes only |
 | **Noto Sans Tagalog** | Baybayin only |
 
@@ -48,7 +48,7 @@ Scale (use these, not new sizes):
 
 | Step | Size | Use |
 |---|---|---|
-| label | 11px / 12px mono, uppercase | Press-kit keys (`sv-k`) only |
+| label | 13px Inter, `--ink-2` / `--cream-2`, sentence case | Keys (`sv-k`, Email, Focus…), meta lines |
 | small | 12px / 13px Inter, sentence case | Bars, links, meta, hints, labels on night |
 | button | 15px Inter 500 | The main action |
 | body | 16px (press kit 16.5px), line-height 1.65 | Reading text. Never below 16px for paragraphs. |
@@ -72,7 +72,7 @@ A 4px base: 4, 8, 12, 16, 24, 32, 44, 64. Odd values (6, 10, 14, 18, 22) exist i
 ## Components
 
 - **Buttons.** Night: `btn--enter` (the one primary: solid cream, Inter, an arrow that nudges on hover) and `btn--ghost` (outline, for ← Back). Darkroom: `btn` and `btn--primary`. One primary per screen. Every button lifts 1px on hover and settles on click. Labels are a verb and an object ("Enter the room", "Download PDF").
-- **Links.** Press kit: ink text, 2px `--accent` underline that thickens on hover. Night: plain text in `--cream-2` that brightens to cream (`welcome__more`, `welcome__link`, `hud__link`); no boxes.
+- **Links.** Press kit: ink text with a 1px underline at 28% ink that turns red on hover. Night: plain text in `--cream-2` that brightens to cream (`welcome__more`, `welcome__link`, `hud__link`); no boxes.
 - **Focus.** Every control: `outline: 2px solid var(--tungsten); outline-offset: 2px` on `:focus-visible` (on the press kit: `--hot`). Never removed without a replacement.
 - **Cards.** Paper, 4px radius, display title, body in Inter, a quiet ×. They close with ×, Esc, or clicking away.
 - **Room labels.** Cream Inter on a night chip, sentence case, shown on hover or as a hint.
@@ -83,7 +83,7 @@ A 4px base: 4, 8, 12, 16, 24, 32, 44, 64. Odd values (6, 10, 14, 18, 22) exist i
 
 - Only `transform` and `opacity` animate. Hover 150ms; enter 200–300ms `cubic-bezier(0.16, 1, 0.3, 1)`; the title sequence and camera may take longer because they are the film.
 - **Reduced motion**: the camera cuts instead of flying, the landing drift and label bob stop, and the scroll glide jumps. Nothing stays hidden.
-- No parallax on text and no carousels. The press kit reveals its sections once as you arrive (a short rise), and under reduced motion they're simply there.
+- No parallax on text, no carousels, and nothing fades in on scroll: every section of the press kit is there from the start. The only motion on the way down is the sheet rising over the room.
 
 ## Imagery and icons
 

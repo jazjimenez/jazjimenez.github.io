@@ -291,25 +291,6 @@ export default function App() {
     setLandingPaused(false)
   }, [view])
 
-  // The simple version's sections fade up as they scroll into view.
-  useEffect(() => {
-    const root = scroller.current
-    if (view !== 'landing' || !root) return
-    const items = root.querySelectorAll('.simple-section .sv > *')
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries)
-          if (e.isIntersecting) {
-            e.target.classList.add('is-in')
-            io.unobserve(e.target)
-          }
-      },
-      { root, threshold: 0.12 },
-    )
-    items.forEach((i) => io.observe(i))
-    return () => io.disconnect()
-  }, [view])
-
   // An object's card: focus its close button when it opens, Esc closes it, and focus goes back
   // to wherever it was (e.g. the room's keyboard list) when it closes.
   const extraClose = useRef<HTMLButtonElement>(null)

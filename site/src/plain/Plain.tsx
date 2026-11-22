@@ -15,8 +15,6 @@ export default function Plain({ onEnterRoom, webgl }: { onEnterRoom: () => void;
   const lookingFor = pub(profile.lookingFor)
   const work = projects.filter(isPublicProject).map((p) => ({ ...p, summary: pubList(p.summary), highlights: pubList(p.highlights), stack: pubList(p.stack) }))
   const otherCreds = credentials.filter((c) => pub(c.title) && !papers.some((p) => p.title === c.title) && !/^BS /.test(c.title))
-  let n = 0
-  const num = () => String(++n).padStart(2, '0')
   // With WebGL the landing page's "Kwarto ni Jaztin" is the page's h1 and this is a section of it;
   // on its own (no WebGL, or the pre-rendered HTML crawlers read) the name is the h1.
   const Name = webgl ? 'h2' : 'h1'
@@ -24,11 +22,17 @@ export default function Plain({ onEnterRoom, webgl }: { onEnterRoom: () => void;
   return (
     <main className="sv" aria-label={`${profile.name}: profile`}>
       <header className="sv-head">
-        <div className="sv-strip" aria-hidden>
-          <span>Kwarto ni Jaztin</span>
-          <span>Press kit · simple version</span>
+        <div className="sv-top">
+          <span>
+            <i lang="tl">Kwarto ni Jaztin</i>
+            <span className="sv-top__sub"> · simple version</span>
+          </span>
+          {webgl && (
+            <button className="sv-room" onClick={onEnterRoom}>
+              Enter the room <span aria-hidden>→</span>
+            </button>
+          )}
         </div>
-        <p className="sv-kicker">Portfolio · simple version</p>
         <Name className="sv-name">{profile.name}</Name>
         <p className="sv-role">{profile.headline}</p>
         <ul className="sv-contact" aria-label="Contact">
@@ -61,16 +65,11 @@ export default function Plain({ onEnterRoom, webgl }: { onEnterRoom: () => void;
             </li>
           )}
         </ul>
-        {webgl && (
-          <button className="sv-room" onClick={onEnterRoom}>
-            ▶ Enter the 3D room instead
-          </button>
-        )}
       </header>
 
       <section className="sv-sec" aria-labelledby="sv-summary">
         <h2 id="sv-summary">
-          <span className="sv-num">{num()}</span>Summary
+          Summary
         </h2>
         <p className="sv-summary">{profile.summary}</p>
         <dl className="sv-glance">
@@ -95,7 +94,7 @@ export default function Plain({ onEnterRoom, webgl }: { onEnterRoom: () => void;
 
       <section className="sv-sec" aria-labelledby="sv-projects">
         <h2 id="sv-projects">
-          <span className="sv-num">{num()}</span>Projects
+          Projects
         </h2>
         {work.map((p) => (
           <article key={p.id} className="sv-proj">
@@ -137,7 +136,7 @@ export default function Plain({ onEnterRoom, webgl }: { onEnterRoom: () => void;
 
       <section className="sv-sec" aria-labelledby="sv-research">
         <h2 id="sv-research">
-          <span className="sv-num">{num()}</span>Research &amp; publications
+          Research &amp; publications
         </h2>
         <ol className="sv-cites">
           {papers
@@ -163,7 +162,7 @@ export default function Plain({ onEnterRoom, webgl }: { onEnterRoom: () => void;
 
       <section className="sv-sec" aria-labelledby="sv-skills">
         <h2 id="sv-skills">
-          <span className="sv-num">{num()}</span>Skills
+          Skills
         </h2>
         <dl className="sv-glance sv-skills">
           {skills.map((g) => (
@@ -177,7 +176,7 @@ export default function Plain({ onEnterRoom, webgl }: { onEnterRoom: () => void;
 
       <section className="sv-sec" aria-labelledby="sv-education">
         <h2 id="sv-education">
-          <span className="sv-num">{num()}</span>Education{otherCreds.length > 0 && <> &amp; credentials</>}
+          Education{otherCreds.length > 0 && <> &amp; credentials</>}
         </h2>
         {education.map((e) => (
           <div key={e.school} className="sv-edu">
@@ -205,7 +204,7 @@ export default function Plain({ onEnterRoom, webgl }: { onEnterRoom: () => void;
 
       <section className="sv-sec" aria-labelledby="sv-about">
         <h2 id="sv-about">
-          <span className="sv-num">{num()}</span>About me
+          About me
         </h2>
         {pubList(profile.about).map((s, i) => (
           <p key={i}>{s}</p>
