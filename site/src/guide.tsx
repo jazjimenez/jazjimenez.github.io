@@ -135,14 +135,13 @@ export function ScenesSlate({ found, onReplay }: { found: string[]; onReplay: ()
   return (
     <div className="slate-wrap">
       <button className={`slate${bump ? ' slate--bump' : ''}`} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-        <span className="slate__stripes" aria-hidden />
         <span>
           Scenes <b>{found.length}</b>/{SCENES.length}
         </span>
       </button>
       {open && (
         <div className="callsheet" role="dialog" aria-label="Scenes">
-          <div className="callsheet__head">Call sheet</div>
+          <div className="callsheet__head">Scenes</div>
           <ol>
             {SCENES.map((s) => {
               const got = found.includes(s.id)
@@ -201,7 +200,7 @@ export function WrapCredits({ onClose }: { onClose: () => void }) {
         <p className="wrap__thanks">Salamat sa panonood. Thanks for watching.</p>
         <div className="wrap__cta">
           {email && (
-            <a className="btn btn--cine" href={`mailto:${email}`}>
+            <a className="btn btn--enter" href={`mailto:${email}`}>
               ✉ {email}
             </a>
           )}

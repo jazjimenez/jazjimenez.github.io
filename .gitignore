@@ -4,3 +4,4 @@ site/node_modules/
 site/dist/
 blender/__pycache__/
 .claude/
+.playwright-mcp/

@@ -1,6 +1,6 @@
 # DESIGN.md: Kwarto ni Jaztin
 
-**The idea: the site is a film about my room.** It opens on a title sequence, you walk onto the set, you lean into a computer that works like a darkroom, and the press kit is there for anyone who wants the facts on paper. Every surface borrows from film production: letterbox bars, a viewfinder, slates, subtitles, call sheets and end credits. If something new doesn't have a film reason to look the way it does, it should look like the press kit.
+**The idea: the site is a film about my room, told with restraint.** It opens on a quiet title card, you walk onto the set, you lean into a computer that works like a darkroom, and the press kit is there for anyone who wants the facts on paper. The film is in the pacing (the slow drift, the fly-in, the letterbox that pulls away, subtitles), not in props. **No production costume:** no REC lights, timecodes, viewfinder corners, slates, call-sheet stripes or credit lines on screen. Each screen has one title, one line, one action, and the room. When in doubt, take something away.
 
 Tokens live on `:root` in `site/src/index.css`. Pages use the names, never raw values. These decisions document the site as built; they were not compared against other real sites.
 
@@ -8,8 +8,8 @@ Tokens live on `:root` in `site/src/index.css`. Pages use the names, never raw v
 
 | Surface | Where | Feel | Ground |
 |---|---|---|---|
-| **Title sequence** | Welcome page | Night, tungsten, cinematic | `--night`, warm glow from below |
-| **Set** | Inside the room (HUD over the 3D room) | Out of the way: viewfinder corners, shot list, lower third | Transparent over the room |
+| **Title card** | Welcome page | Night, calm: name and Manila time in the bars, the title, one line, one button | `--night`; the bars are transparent and only move during the fly-in |
+| **Set** | Inside the room (HUD over the 3D room) | Out of the way: name card top left, Scenes and Simple version top right, shot list and one hint at the bottom | Transparent over the room, with a soft shade at top and bottom |
 | **Darkroom** | The computer's desktop | Warm, lit by a safelight; windows are paper | Tungsten and safelight gradient; windows `--paper` |
 | **Press kit** | Simple version (`#simple`, no-WebGL, pre-rendered HTML) | Printed, quiet, made to skim | Paper (`.sv` tokens), light only on purpose (it is a printout) |
 
@@ -17,11 +17,13 @@ Tokens live on `:root` in `site/src/index.css`. Pages use the names, never raw v
 
 | Token | Value | Role |
 |---|---|---|
-| `--night` | `#0b0a09` | Film-stock black: title sequence, bars, HUD |
-| `--cream` | `#f4ead8` | Text and primary buttons on night |
-| `--tungsten` | `#f2a93b` | The one warm accent: italic title, eyebrows, focus ring, active shot |
-| `--rec` | `#ff4a2b` | The REC light: the hard shadow on the main button, the recording dot. Never body text. |
-| `--subtitle` | `#ffd84d` | Burned-in subtitles (commentary, the definition under the title) only |
+| `--night` | `#0b0a09` | Film-stock black: the title card, HUD backings |
+| `--cream` | `#f4ead8` | Text and the primary button on night |
+| `--cream-2` / `--cream-3` | cream at 72% / 50% | Secondary and tertiary text on night (lede, links, meta, hints) |
+| `--tungsten-soft` | `#eec98c` | The title's italic, the only warm colour on the title card |
+| `--tungsten` | `#f2a93b` | Focus ring on night |
+| `--rec` | `#ff4a2b` | The darkroom's menubar mark only. Not used on the title card or the set. |
+| `--subtitle` | `#ffd84d` | Retired from the set (subtitles are cream now); kept for the desktop's few legacy uses |
 | `--accent` | `#c8402a` | REC printed on paper: links and section numbers in the press kit, primary desktop button |
 | `--paper` / `--ink` / `--muted` / `--line` / `--chip` / `--bg` | see `:root` | Darkroom windows. Follow `prefers-color-scheme`. |
 | Inside `.sv`: `--paper` `#f4ead8`, `--ink` `#16120e`, `--ink-2` `#5f564b`, `--rule` `#dccdb2`, `--hot` `#c8402a`, `--amber` `#a8701c` | | Press kit: the same names, re-scoped to the printed page |
@@ -38,7 +40,7 @@ No violet, no gradient text, no glass panels. The only gradients are light: the 
 |---|---|
 | **Instrument Serif** (`--display`) | Titles and headings: "Kwarto / *ni Jaztin*", press-kit name and section heads, window titles. Italic is the voice of the accent. |
 | **Inter** (`--font`) | Everything people read: body, lede, buttons in the darkroom |
-| **JetBrains Mono** (`--mono`) | Production labels: eyebrows, slates, bars, timecode, film buttons. Uppercase, tracked 0.12–0.18em. |
+| **JetBrains Mono** (`--mono`) | Code only: the terminal, the TagaBaybay app, the screens in the room, press-kit labels (`sv-k`). Not for UI chrome on night. |
 | **Caveat** | Handwriting on corkboard notes only |
 | **Noto Sans Tagalog** | Baybayin only |
 
@@ -46,13 +48,14 @@ Scale (use these, not new sizes):
 
 | Step | Size | Use |
 |---|---|---|
-| label | 11px / 12px mono, uppercase | Bars, eyebrows, keys (`sv-k`) |
-| small | 13px / 14px | Buttons, meta lines, hints |
+| label | 11px / 12px mono, uppercase | Press-kit keys (`sv-k`) only |
+| small | 12px / 13px Inter, sentence case | Bars, links, meta, hints, labels on night |
+| button | 15px Inter 500 | The main action |
 | body | 16px (press kit 16.5px), line-height 1.65 | Reading text. Never below 16px for paragraphs. |
-| lede | 19px / 20px | The headline line under a title |
+| lede | 18px, cream-2, line-height 1.55 | The one line under a title |
 | h3 | 24px / 26px display | Project and window titles |
 | h2 | 34px display | Press-kit sections |
-| display | 64px; title `clamp(64px, 11vw, 148px)`, press-kit name `clamp(48px, 9vw, 92px)` | One per surface |
+| display | title `clamp(60px, 9vw, 128px)`, press-kit name `clamp(48px, 9vw, 92px)`, desktop hello 64px | One per surface |
 
 Lines stay under 75 characters (the press kit is capped at 820px).
 
@@ -62,18 +65,18 @@ A 4px base: 4, 8, 12, 16, 24, 32, 44, 64. Odd values (6, 10, 14, 18, 22) exist i
 
 ## Shape and depth
 
-- **Film elements are square** (`border-radius: 0`): film buttons, slates, cards in the room, bars.
-- **The darkroom is rounded like an OS**: 6px controls, 10–12px windows, 999px chips and pills.
-- **One hard shadow** marks the main action on night: `Npx Npx 0 var(--rec)` (a misregistered print). It grows on hover and shrinks on press.
-- **One soft shadow** for floating windows and cards: `0 6px 16px rgba(0,0,0,.25)`.
+- **On night, nearly square**: 2px on buttons and labels, 4px on cards, 6px on the HUD's name card. **Pills (999px)** only for the shot list and the Scenes counter, the two segmented controls.
+- **The darkroom is rounded like an OS**: 6px controls, 10–12px windows.
+- **No hard or coloured shadows.** One soft shadow for floating windows and cards: `0 24px 60px rgba(0,0,0,.5)` on night, `0 6px 16px rgba(0,0,0,.25)` on paper.
 
 ## Components
 
-- **Buttons.** Night: `btn--cine` (primary, cream with the REC shadow) and `btn--ghost` (outline). Darkroom: `btn` and `btn--primary`. One primary per screen. Every button lifts 1px on hover and presses on click. Labels are a verb and an object ("Enter the room", "Download PDF").
-- **Links.** Press kit: ink text, 2px `--accent` underline that thickens on hover. Night: cream, tungsten on hover.
+- **Buttons.** Night: `btn--enter` (the one primary: solid cream, Inter, an arrow that nudges on hover) and `btn--ghost` (outline, for ← Back). Darkroom: `btn` and `btn--primary`. One primary per screen. Every button lifts 1px on hover and settles on click. Labels are a verb and an object ("Enter the room", "Download PDF").
+- **Links.** Press kit: ink text, 2px `--accent` underline that thickens on hover. Night: plain text in `--cream-2` that brightens to cream (`welcome__more`, `welcome__link`, `hud__link`); no boxes.
 - **Focus.** Every control: `outline: 2px solid var(--tungsten); outline-offset: 2px` on `:focus-visible` (on the press kit: `--hot`). Never removed without a replacement.
-- **Slates and cards.** Square, mono header strip, display title, body in Inter. They close with ×, Esc, or clicking away.
-- **Subtitles.** `--subtitle` on a 70% night box, the only place yellow appears.
+- **Cards.** Paper, 4px radius, display title, body in Inter, a quiet ×. They close with ×, Esc, or clicking away.
+- **Room labels.** Cream Inter on a night chip, sentence case, shown on hover or as a hint.
+- **Subtitles.** Cream on a 78% night box, cut in without a fade.
 - **Windows.** macOS-style: traffic lights, display title, paper body.
 
 ## Motion
@@ -91,4 +94,4 @@ A 4px base: 4, 8, 12, 16, 24, 32, 44, 64. Odd values (6, 10, 14, 18, 22) exist i
 
 ## Voice
 
-First person, plain and a little warm: "Take a seat at my desk." Tagalog where it's natural (*kwarto*, *Mabuhay*), always with the meaning nearby. No hype words, no invented numbers. The press kit is third person and factual, written for recruiters and AI screeners.
+First person, plain and a little warm: "*Kwarto* is Tagalog for room. This one's mine." Tagalog where it's natural, always with the meaning nearby. Short: one line beats two. No hype words, no invented numbers. The press kit is third person and factual, written for recruiters and AI screeners.

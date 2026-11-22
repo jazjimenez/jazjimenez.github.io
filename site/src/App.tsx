@@ -190,31 +190,19 @@ function applyLandingProgress(app: HTMLElement, p: number) {
 /** The three places you can look from the chair, named like a shot list. */
 const SHOTS = ['Window', 'Desk', 'Shelf'] as const
 
-/** Live Manila time, HH:MM:SS. Updates its own text node, so it never re-renders the app. */
-function Timecode() {
+/** Live Manila time, HH:MM. Updates its own text node, so it never re-renders the app. */
+function Clock() {
   const ref = useRef<HTMLSpanElement>(null)
   useEffect(() => {
-    const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Manila', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })
+    const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Manila', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
     const tick = () => {
       if (ref.current) ref.current.textContent = fmt.format(new Date())
     }
     tick()
-    const id = setInterval(tick, 1000)
+    const id = setInterval(tick, 15_000)
     return () => clearInterval(id)
   }, [])
   return <span ref={ref} className="tc" />
-}
-
-/** Blinking "● REC" with the scene heading, like a camera's on-screen display. */
-function Slug({ night }: { night: boolean }) {
-  return (
-    <span className="slug">
-      <span className="rec">
-        <i aria-hidden /> REC
-      </span>
-      <span>INT. KWARTO — {night ? 'NIGHT' : 'DAY'}</span>
-    </span>
-  )
 }
 
 function setHash(hash: string) {
@@ -394,7 +382,6 @@ export default function App() {
             <div className="loading" role="status">
               <div className="leader" aria-hidden>
                 <span className="leader__sweep" />
-                <span className="leader__cross" />
               </div>
               <span className="loading__text">Setting up the room…</span>
             </div>
@@ -448,57 +435,34 @@ export default function App() {
         <div className={`landing-scroll${view === 'arriving' ? ' landing--leaving' : ''}`} ref={scroller} onScroll={onLandingScroll}>
         <section className="welcome" aria-label="Welcome">
           <div className="grain" aria-hidden />
-          <div className="frame-corners" aria-hidden>
-            <i />
-            <i />
-            <i />
-            <i />
-          </div>
           <header className="cine-bar cine-bar--top">
-            <Slug night={night} />
-            <span className="cine-bar__mid hide-sm">Reel 01 · a portfolio in one room</span>
-            <span className="cine-bar__tc">
-              MNL <Timecode />
+            <span className="cine-bar__name">{profile.name.replace(/ Jacob /, ' ')}</span>
+            <span className="cine-bar__place">
+              Manila <Clock />
             </span>
           </header>
           <div className="welcome__card">
-            <p className="welcome__eyebrow">Mabuhay — come on in</p>
             <h1 className="welcome__title" lang="tl">
               <span>Kwarto</span> <em>ni Jaztin</em>
             </h1>
-            <p className="welcome__subtitle">
-              <span>
-                <i lang="tl">kwarto</i> (n.) — room. Jaztin&rsquo;s room.
-              </span>
-            </p>
-            <p className="welcome__lede">{profile.headline}</p>
-            <p className="welcome__text">
-              Take a seat at my desk and open the computer for my projects and research. Look around, too: a few things in here have stories.
+            <p className="welcome__lede">
+              <i lang="tl">Kwarto</i> is Tagalog for room. This one&rsquo;s mine. I build backends and databases, and research language tech for Filipino.
             </p>
             <div className="welcome__actions">
-              <button className="btn btn--cine" onClick={() => setView('arriving')} autoFocus>
-                <span aria-hidden>▶</span> Enter the room
+              <button className="btn btn--enter" onClick={() => setView('arriving')}>
+                Enter the room <span aria-hidden>→</span>
               </button>
               {__HAS_RESUME__ && (
-                <a className="btn btn--ghost" href={RESUME_URL} target="_blank" rel="noreferrer">
-                  Resume ↗
+                <a className="welcome__link" href={RESUME_URL} target="_blank" rel="noreferrer">
+                  Résumé (PDF)
                 </a>
               )}
             </div>
           </div>
           <footer className="cine-bar cine-bar--bottom">
-            <span className="cine-credit hide-sm">
-              <b>Starring</b> backend &amp; databases · Filipino NLP
-            </span>
             <button className="welcome__more" onClick={scrollToSimple}>
-              Simple version
-              <span className="welcome__chevron" aria-hidden>
-                ↓
-              </span>
+              Simple version <span aria-hidden>↓</span>
             </button>
-            <span className="cine-credit cine-credit--right hide-sm">
-              <b>Shot in</b> Manila · lit in Blender · three.js
-            </span>
           </footer>
         </section>
         <section id="simple" className="simple-section" aria-label="Simple version">
@@ -516,28 +480,22 @@ export default function App() {
 
       {view === 'room' && (
         <>
-          <div className="viewfinder" aria-hidden>
-            <i />
-            <i />
-            <i />
-            <i />
-          </div>
           <header className="hud hud--top">
-            <div className="hud__slug">
-              <Slug night={night} />
-              <span className="cine-bar__tc hide-sm">
-                MNL <Timecode />
+            <div className="hud__id">
+              <span className="hud__name">{profile.name.replace(/ Jacob /, ' ')}</span>
+              <span className="hud__meta">
+                Manila <Clock />
               </span>
             </div>
             <div className="hud__actions">
               <ScenesSlate found={guide.found} onReplay={() => setCommentaryOn(true)} />
               {__HAS_RESUME__ && (
-                <a className="btn btn--ghost btn--sm" href={RESUME_URL} target="_blank" rel="noreferrer">
-                  Resume ↗
+                <a className="hud__link" href={RESUME_URL} target="_blank" rel="noreferrer">
+                  Résumé
                 </a>
               )}
               <button
-                className="btn btn--ghost btn--sm"
+                className="hud__link"
                 onClick={() => {
                   setWantSimple(true)
                   setView('landing')
@@ -547,10 +505,6 @@ export default function App() {
               </button>
             </div>
           </header>
-          <div className="lower-third">
-            <div className="lower-third__name">{profile.name}</div>
-            <div className="lower-third__role">Backend &amp; databases · Filipino NLP</div>
-          </div>
           {focus ? (
             <>
               <button className="btn btn--ghost btn--sm focus-back" onClick={() => setFocus(null)} autoFocus>
@@ -558,7 +512,7 @@ export default function App() {
               </button>
               <div className="hud hud--bottom">
                 {focus === 'certs' ? (
-                  <button className="btn btn--cine" onClick={() => goToLaptop('credentials')}>
+                  <button className="btn btn--enter" onClick={() => goToLaptop('credentials')}>
                     See all my credentials →
                   </button>
                 ) : (
@@ -586,8 +540,8 @@ export default function App() {
                 ))}
               </nav>
               <span className="hud__hint">
-                <span className="hint--mouse">← → or rest at an edge to look around</span>
-                <span className="hint--touch">Swipe to look around</span> · click anything that glows
+                <span className="hint--mouse">← → to look around · click what glows</span>
+                <span className="hint--touch">Swipe to look around · tap what glows</span>
               </span>
             </div>
           )}
@@ -601,11 +555,6 @@ export default function App() {
           )}
           {card && extra && (
             <aside className="extra" role="dialog" aria-label={card.title}>
-              <div className="extra__slate" aria-hidden>
-                <span>
-                  Scene · <b>{extra}</b>
-                </span>
-              </div>
               <button ref={extraClose} className="extra__close" onClick={() => setExtra(null)} aria-label="Close">
                 ×
               </button>

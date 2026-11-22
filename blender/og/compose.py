@@ -73,24 +73,20 @@ def text(body, font, size, x, baseline, color, z=5, spacing=1.0):
     o.data.materials.append(mat('t_' + body[:8], lin(color)))
     return o
 
-NIGHT, CREAM, TUNGSTEN, MUTED = '#0b0a09', '#f4ead8', '#f2a93b', '#a59a8d'
+NIGHT, CREAM, TUNGSTEN, MUTED = '#0b0a09', '#f4ead8', '#eec98c', '#b3aa9d'
 plane('bg', 0, 0, W, H, mat('bg', lin(NIGHT)), 0)
 plane('glow', 300, 230, 900, 400, mat('glow', lin('#2a1c14', 1.0), grad=None), 0.5).hide_render = True
 plane('room', 0, 0, W, H, mat('room', image=os.path.join(d, 'room.png')), 1)
 plane('fade', 0, 0, W, H, mat('fade', lin(NIGHT), grad=(0.92, 0.62)), 2)
 
 X = 64
-text('MABUHAY — COME ON IN', 'JetBrainsMono.ttf', 15, X, 158, TUNGSTEN, spacing=1.25)
+text('Jaztin Jimenez', 'Inter.ttf', 16, X, 62, MUTED)
 text('Kwarto', 'InstrumentSerif-Regular.ttf', 132, X - 4, 282, CREAM)
 text('ni Jaztin', 'InstrumentSerif-Italic.ttf', 132, X + 58, 392, TUNGSTEN)
-text('Jaztin Jacob Jimenez', 'Inter.ttf', 30, X, 470, CREAM)
-text('Software developer: backend & databases,', 'Inter.ttf', 20, X, 508, MUTED)
-text('with a research streak in Filipino NLP.', 'Inter.ttf', 20, X, 536, MUTED)
-text('JAZJIMENEZ.GITHUB.IO', 'JetBrainsMono.ttf', 14, X, 590, MUTED, spacing=1.25)
-# the welcome page's viewfinder corners
-for (cx, cy, sx, sy) in ((24, 24, 1, 1), (W - 24, 24, -1, 1), (24, H - 24, 1, -1), (W - 24, H - 24, -1, -1)):
-    plane('c1', cx if sx > 0 else cx - 22, cy if sy > 0 else cy - 2, 22, 2, mat('c', lin(CREAM, 0.35)), 6)
-    plane('c2', cx if sx > 0 else cx - 2, cy if sy > 0 else cy - 22, 2, 22, mat('c', lin(CREAM, 0.35)), 6)
+text('Kwarto is Tagalog for room. This one’s mine.', 'Inter.ttf', 21, X, 470, CREAM)
+text('I build backends and databases, and research', 'Inter.ttf', 21, X, 502, MUTED)
+text('language tech for Filipino.', 'Inter.ttf', 21, X, 534, MUTED)
+text('jazjimenez.github.io', 'Inter.ttf', 16, X, 590, MUTED)
 
 cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))
 sc.collection.objects.link(cam)
