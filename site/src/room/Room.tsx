@@ -118,6 +118,9 @@ export default function Room(props: Props) {
         frameloop={props.paused ? 'never' : 'demand'}
         camera={{ fov: 62, position: SEAT_EYE.toArray(), near: 0.05, far: 60 }}
         gl={{ antialias: true, powerPreference: 'high-performance', stencil: false }}
+        // Measure the layout size, not the on-screen box: scrolling to the simple version scales the
+        // stage down, and measuring that would resize the canvas and re-frame the room (a jump on the way back).
+        resize={{ offsetSize: true }}
       >
         {/* on the welcome page there is no backdrop: the canvas is see-through, so the dollhouse sits
             on the page's own white, the same paper as the poster (tone mapping would grey a white colour) */}
