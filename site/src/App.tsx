@@ -4,7 +4,7 @@ import { letterboxd, papers, profile, roomExtras, TMDB_CREDIT } from './data/con
 import { pub, pubList } from './data/publish'
 import Desktop, { type AppId } from './desktop/Desktop'
 import { Commentary, SCENES, ScenesSlate, useGuide, WrapCredits } from './guide'
-import { setLandingPaused, setLandingTextRight } from './room/landingMotion'
+import { landingMotion, setLandingPaused, setLandingTextRight } from './room/landingMotion'
 import { isManilaNight, useManilaClock, useManilaWeather } from './hooks/useManila'
 import Plain from './plain/Plain'
 import Poster from './Poster'
@@ -271,11 +271,14 @@ export default function App() {
   const scroller = useRef<HTMLDivElement>(null)
   const [wantSimple, setWantSimple] = useState(() => location.hash === '#simple')
   const appRef = useRef<HTMLDivElement>(null)
-  // Opening reveal: once the room has loaded, it expands from a small window to the full screen,
-  // then the title card comes in. Only on a plain visit to the welcome screen.
-  const [reveal, setReveal] = useState<'wait' | 'play' | 'done'>(() =>
-    view === 'landing' && location.hash !== '#simple' && !reducedMotion() ? 'wait' : 'done',
-  )
+  // Opening shot: once the room has loaded, the camera starts square on to the monitor and pulls
+  // slowly back out of the room to the welcome view (FirstPersonRig), then the title card comes in.
+  // Only on a plain visit to the welcome screen.
+  const [reveal, setReveal] = useState<'wait' | 'play' | 'done'>(() => {
+    const play = view === 'landing' && location.hash !== '#simple' && !reducedMotion()
+    landingMotion.opening = play
+    return play ? 'wait' : 'done'
+  })
   useEffect(() => {
     if (reveal !== 'wait') return
     if (roomReady) return setReveal('play')

@@ -26,6 +26,9 @@ export type LaptopMode = 'seat' | 'entering' | 'inside' | 'leaving'
 export type IntroMode = 'landing' | 'arriving' | 'done'
 
 const ARRIVE_SECONDS = 2.6
+// Opening shot: hold on the monitor, then one long, slow pull back out of the room to the welcome view.
+const OPEN_HOLD = 0.6
+const OPEN_SECONDS = 3.4
 // Third-person view from outside the room (front-right, above), looking into the cutaway.
 const LANDING_TARGET = new THREE.Vector3(-0.4, 0.9, -0.7)
 const LANDING_OFFSET = new THREE.Vector3(6.2, 4.4, 6.6)
@@ -84,6 +87,7 @@ export default function FirstPersonRig({
   const pointer = useRef({ x: 0, y: 0, overCanvas: false, edgeSince: 0, edgeFired: false })
   const swipe = useRef<{ x: number; done: boolean } | null>(null)
   const landingTime = useRef(0)
+  const opening = useRef({ t: -1, fromPos: new THREE.Vector3(), fromLook: new THREE.Vector3() })
   const pitchOffset = useRef(0)
   const lean = useRef({ t: 0, done: false, haveSeat: false })
   const arrive = useRef({ t: 0, done: false, fromPos: new THREE.Vector3(), fromQ: new THREE.Quaternion() })
@@ -128,6 +132,7 @@ export default function FirstPersonRig({
   }
 
   useEffect(() => {
+    if (intro !== 'landing') landingMotion.opening = false
     if (intro === 'arriving') {
       // fly in from exactly where the camera is (mid-drift), so there's no jump
       arrive.current.fromPos.copy(camera.position)
@@ -344,12 +349,35 @@ export default function FirstPersonRig({
       // scrolling to the simple version: hold still and stop drawing (no React re-render needed)
       if (landingMotion.paused) return void settled()
       // own clock (dt is clamped), so pausing the room while you scroll doesn't make the drift jump
-      const t = calm ? 0 : (landingTime.current += dt)
+      const t = calm || landingMotion.opening ? 0 : (landingTime.current += dt)
       const drift = Math.sin(t * 0.18) * 0.35
       tmp.look.copy(landingPose()).sub(LANDING_TARGET).applyAxisAngle(camera.up, drift).add(LANDING_TARGET)
       tmp.look.y += Math.sin(t * 0.23) * 0.15
       camera.position.copy(tmp.look)
       camera.lookAt(LANDING_TARGET)
+      // Opening shot: from square on to the monitor, pull back to exactly the pose the drift starts at.
+      if (landingMotion.opening && !calm) {
+        const o = opening.current
+        if (o.t < 0) {
+          if (!screenPose()) return void state.invalidate() // the monitor isn't mounted yet
+          o.fromPos.copy(tmp.endPos)
+          o.fromLook.copy(tmp.center)
+          o.t = 0
+        }
+        o.t = Math.min(1, o.t + dt / (OPEN_HOLD + OPEN_SECONDS))
+        const s = Math.max(0, (o.t * (OPEN_HOLD + OPEN_SECONDS) - OPEN_HOLD) / OPEN_SECONDS)
+        // a slow start off the screen and a long, soft landing
+        const e = s < 0.5 ? 4 * s * s * s : 1 - Math.pow(-2 * s + 2, 3) / 2
+        // the gaze stays on the monitor a little longer than the camera does, then swings to the room
+        const g = easeInOutCubic(Math.min(1, Math.max(0, (s - 0.08) / 0.92)))
+        camera.position.lerpVectors(o.fromPos, tmp.look, e)
+        tmp.center.lerpVectors(o.fromLook, LANDING_TARGET, g)
+        camera.lookAt(tmp.center)
+        lensShift(e)
+        state.invalidate()
+        if (o.t >= 1) landingMotion.opening = false
+        return
+      }
       lensShift(1)
       if (calm) return void settled() // one still frame
       state.invalidate()
