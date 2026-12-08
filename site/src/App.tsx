@@ -8,6 +8,7 @@ import { setLandingPaused, setLandingTextRight } from './room/landingMotion'
 import { isManilaNight, useManilaClock, useManilaWeather } from './hooks/useManila'
 import Plain from './plain/Plain'
 import Poster from './Poster'
+import { drawInk } from './inkTransition'
 import type { RoomExtraKey } from './room/Room'
 import type { FocusId, ScreenId } from './room/screenPortal'
 import { PORTAL_ID } from './room/portalId'
@@ -189,8 +190,9 @@ function applyLandingProgress(app: HTMLElement, p: number) {
   set(q('.cine-bar--top'), `translate3d(0, ${(-100 * Math.min(1, 2 * p)).toFixed(1)}%, 0)`, null)
   set(q('.cine-bar--bottom'), null, 1 - 4 * p)
   set(q('.frame-corners'), null, 1 - 3 * p)
-  // the simple version's halftone leading edge fades in as soon as the scroll starts
-  q('.simple-section')?.style.setProperty('--wave', Math.min(1, p * 5).toFixed(3))
+  // the hand-off itself: halftone ink rises from the bottom, then clears top-down onto the simple version
+  const ink = q('.ink') as HTMLCanvasElement | null
+  if (ink) drawInk(ink, p)
 }
 
 /**
@@ -502,6 +504,7 @@ export default function App() {
         </section>
         </div>
       )}
+      {(view === 'landing' || view === 'arriving') && <canvas className="ink" aria-hidden />}
 
       {view === 'room' && (
         <>

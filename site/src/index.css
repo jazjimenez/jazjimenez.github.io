@@ -607,6 +607,14 @@ code,
 .landing-scroll::-webkit-scrollbar {
   display: none;
 }
+.ink {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  visibility: hidden;
+}
 .landing-dim {
   position: absolute;
   inset: 0;
@@ -909,22 +917,10 @@ code,
   translate: 0 100%;
 }
 
-/* the simple version rises over the room as a printed sheet: its leading edge is a halftone wave,
-   dots growing out of nothing into the solid blue strip at the top of the page */
+/* the simple version: the halftone ink canvas (.ink) covers its rise, then clears onto it */
 .simple-section {
   position: relative;
   min-height: 100vh;
-}
-.simple-section::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: calc(100% - 2px); /* overlap the page's own strip so no hairline shows between them */
-  height: 200px;
-  background: url('./assets/halftone-rise.svg') repeat-x 0 100% / auto 200px;
-  pointer-events: none;
-  opacity: var(--wave, 0); /* set from the scroll: the wave only appears once you start down */
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1746,7 +1742,7 @@ code,
   position: relative;
   max-width: 820px;
   margin: 0 auto;
-  padding: 88px clamp(18px, 5vw, 44px) 88px;
+  padding: 176px clamp(18px, 5vw, 44px) 88px;
   color: var(--ink);
   font-family: var(--font);
   font-size: 15.5px;
@@ -1755,7 +1751,7 @@ code,
 /* the printed edge: solid blue at the very top of the sheet, breaking into dots (a repeat-x tile) */
 .simple-section,
 body:has(> #root > .sv) {
-  background: url('./assets/halftone-strip.svg') repeat-x 0 0 / auto 96px, #ffffff;
+  background: url('./assets/halftone-strip.svg') repeat-x 0 0 / auto 180px, #ffffff; /* the ink's own dot size and pitch, so the transition runs straight into it */
 }
 .sv :focus-visible {
   outline-color: var(--hot);

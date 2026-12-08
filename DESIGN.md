@@ -84,7 +84,7 @@ A 4px base: 4, 8, 12, 16, 24, 32, 44, 64. Odd values (6, 10, 14, 18, 22) exist i
 
 ## Motion
 
-- **Landing → simple version**: the page rises with a halftone wave on its leading edge (dots growing into its solid blue strip); the room shrinks and fades into the white behind it.
+- **Landing → simple version**: printer's ink (`site/src/inkTransition.ts`, one canvas driven by the scroll): a dotted halftone edge of ink rises from the bottom of the screen (the rising page always under it) until the screen is solid blue, then keeps travelling up and leaves off the top, its trailing edge of shrinking dots revealing the simple version and running into its blue strip. Scrolling up reverses it (in from the top, out at the bottom); nothing drawn at rest.
 
 - Only `transform` and `opacity` animate. Hover 150ms; enter 200–300ms `cubic-bezier(0.16, 1, 0.3, 1)`; the title sequence and camera may take longer because they are the film.
 - **Reduced motion**: the camera cuts instead of flying, the landing drift and label bob stop, and the scroll glide jumps. Nothing stays hidden.
