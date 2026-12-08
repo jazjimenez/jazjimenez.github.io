@@ -8,10 +8,10 @@ Tokens live on `:root` in `site/src/index.css`. Pages use the names, never raw v
 
 | Surface | Where | Feel | Ground |
 |---|---|---|---|
-| **Title card** | Welcome page | Night, calm: name and Manila time in the bars, the title, one line, one button | `--night`; the bars are transparent and only move during the fly-in |
+| **Title card** | Welcome page | White paper with a blue duotone poster: KWARTO in outlined block letters, a framed portrait over outlined JAZTIN rows and sparkles, *ni Jaztin* in script. The room sits on the same white (the canvas is see-through here). Calm: name and Manila time in the bars, the title, one line, one button | `--night`; the bars are transparent and only move during the fly-in |
 | **Set** | Inside the room (HUD over the 3D room) | Out of the way: name card top left, Scenes and Simple version top right, shot list and one hint at the bottom | Transparent over the room, with a soft shade at top and bottom |
 | **Darkroom** | The computer's desktop | Warm, lit by a safelight; windows are paper | Tungsten and safelight gradient; windows `--paper` |
-| **Press kit** | Simple version (`#simple`, no-WebGL, pre-rendered HTML) | The title card, printed: a top line (*Kwarto ni Jaztin* · simple version, and "Enter the room →" in ink), the name, one line, contact, then plain sections. No strips, scene numbers or red rules. | Paper (`.sv` tokens), light in both colour schemes on purpose (it is a printout) |
+| **Press kit** | Simple version (`#simple`, no-WebGL, pre-rendered HTML) | A CV: white, navy and blue, a halftone strip along the top, all Inter: a top line (*Kwarto ni Jaztin* · simple version, and "Enter the room →" in ink), the name, one line, contact, then plain sections. No strips, scene numbers or red rules. | Paper (`.sv` tokens), light in both colour schemes on purpose (it is a printout) |
 
 ## Color
 
@@ -20,13 +20,14 @@ Tokens live on `:root` in `site/src/index.css`. Pages use the names, never raw v
 | `--night` | `#0b0a09` | Film-stock black: the title card, HUD backings |
 | `--cream` | `#f4ead8` | Text and the primary button on night |
 | `--cream-2` / `--cream-3` | cream at 72% / 50% | Secondary and tertiary text on night (lede, links, meta, hints) |
-| `--tungsten-soft` | `#eec98c` | The title's italic, the only warm colour on the title card |
+| `--halftone` | `#3034b8` | The halftone blue (from the GitHub profile header): the title card's ground and the press kit's top strip, links and labels |
 | `--tungsten` | `#f2a93b` | Focus ring on night |
 | `--rec` | `#ff4a2b` | The darkroom's menubar mark only. Not used on the title card or the set. |
 | `--subtitle` | `#ffd84d` | Retired from the set (subtitles are cream now); kept for the desktop's few legacy uses |
 | `--accent` | `#c8402a` | REC printed on paper: links and section numbers in the press kit, primary desktop button |
 | `--paper` / `--ink` / `--muted` / `--line` / `--chip` / `--bg` | see `:root` | Darkroom windows. Follow `prefers-color-scheme`. |
-| Inside `.sv`: `--paper` `#f4ead8`, `--ink` `#16120e`, `--ink-2` `#5f564b`, `--rule` ink at 14%, `--hot` `#c8402a`, `--amber` `#a8701c` | | Press kit: the same names, re-scoped to the printed page. Red (`--hot`) only on link hover and the focus ring. |
+| Inside `.welcome`: `--night` white, `--cream` `#16185e`, `--tungsten-soft` `#3034b8` | | Title card: navy ink on white, the poster and the main button in the halftone blue |
+| Inside `.sv`: `--paper` `#ffffff`, `--ink` `#16185e`, `--ink-2` `#4a4d9c`, `--rule` blue at 16%, `--hot` `#3034b8` | | Press kit: white paper, navy ink, blue for links, section labels, bullets and the focus ring |
 | `--term-green` `#7fe0a0` | | Terminal prompt and caret only |
 | `--traffic-red/yellow/green` | macOS window dots | Window controls only |
 
@@ -38,8 +39,10 @@ No violet, no gradient text, no glass panels. The only gradients are light: the 
 
 | Family | Role |
 |---|---|
-| **Instrument Serif** (`--display`) | Titles and headings: "Kwarto / *ni Jaztin*", press-kit name and section heads, window titles. Italic is the voice of the accent. |
-| **Inter** (`--font`) | Everything people read: body, lede, buttons in the darkroom |
+| **Inter** (`--display` too) | One family everywhere; titles are Inter 600 with tight tracking. No italics on titles. |
+| **Rubik Mono One** | The poster's block lettering only (KWARTO masthead, the JAZTIN rows) |
+| **Lobster** | The poster's script line (*ni Jaztin*) only |
+| **Inter** (`--font`) | Everything people read, and the whole press kit, set like a CV (name 38px/600, section labels 13px/700 uppercase blue, entry titles 16.5px/600, body 15.5px) |
 | **JetBrains Mono** (`--mono`) | Code only: the terminal, the TagaBaybay app, the screens in the room. Not for UI chrome or labels anywhere. |
 | **Caveat** | Handwriting on corkboard notes only |
 | **Noto Sans Tagalog** | Baybayin only |
@@ -80,6 +83,8 @@ A 4px base: 4, 8, 12, 16, 24, 32, 44, 64. Odd values (6, 10, 14, 18, 22) exist i
 - **Windows.** macOS-style: traffic lights, display title, paper body.
 
 ## Motion
+
+- **Landing → simple version**: the page rises with a halftone wave on its leading edge (dots growing into its solid blue strip); the room shrinks and fades into the white behind it.
 
 - Only `transform` and `opacity` animate. Hover 150ms; enter 200–300ms `cubic-bezier(0.16, 1, 0.3, 1)`; the title sequence and camera may take longer because they are the film.
 - **Reduced motion**: the camera cuts instead of flying, the landing drift and label bob stop, and the scroll glide jumps. Nothing stays hidden.

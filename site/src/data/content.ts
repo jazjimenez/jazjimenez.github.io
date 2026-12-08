@@ -29,11 +29,11 @@ export type Credential = {
 export const profile = {
   name: 'Jaztin Jacob Jimenez',
   shortName: 'Jaztin',
-  headline: 'Software developer — backend & databases — with a research streak in Filipino NLP.',
+  headline: 'Software developer: backend and databases, with a research streak in Filipino NLP.',
   location: 'Manila, Philippines',
-  school: 'De La Salle University — College of Computer Studies',
+  school: 'De La Salle University, College of Computer Studies',
   about: [
-    "Hi! I'm Jaztin. I like the parts of software you don't see: how data is shaped, stored, queried and moved around. Database design and backend systems are where I'm happiest.",
+    "Hi, I'm Jaztin. I like the parts of software you don't see: how data is shaped, stored, queried and moved around. Database design and backend systems are where I'm happiest.",
     'I also do research on language technology for Filipino, a low-resource language that still gets far less attention from NLP tools than it deserves. My work so far covers loanword spelling (TagaBaybay, published at IEEE TENCON 2026) and, for my thesis, a pipeline for building a Filipino-English code-switched audio-visual speech dataset.',
     "I want to build things that help the Philippine community, especially around language, culture and inclusive technology. Outside class I build and run the website of Archers Network, DLSU's student TV network, and I chaired a shared task on Philippine language similarity at AILRIC 2026.",
     'Outside of code: films and music, probably in that order. (TODO: add a line or two in your own voice.)',
@@ -54,7 +54,7 @@ export const profile = {
   summary:
     "Computer Science student (Software Technology) at De La Salle University (expected to graduate August 2027), focused on backend development and database design, with research in Filipino natural language processing. Co-author of TagaBaybay, a rule-based system for respelling English loanwords in Filipino, published at IEEE TENCON 2026. Senior Full-Stack Web Developer at Archers Network, DLSU's student TV network: built the website's content management system and backend, and deployed it on AWS. Built the PostgreSQL database for a poultry-farm client's records system, and chaired the Philippine Language Similarity shared task at AILRIC 2026. AWS Certified Cloud Practitioner.",
   /** What you're looking for. Text in "(TODO …)" is hidden from the public page. */
-  lookingFor: 'Backend, database or data engineering roles — internship or entry-level. (TODO: confirm the role types and your availability date)',
+  lookingFor: 'Backend, database or data engineering roles, internship or entry-level. (TODO: confirm the role types and your availability date)',
   spokenLanguages: ['English', 'Filipino'],
 }
 
@@ -373,8 +373,8 @@ export const corkboard = {
 export const roomExtras = {
   films: {
     title: 'My top 4 films',
-    lines: ['My four favourite films — the posters on the wall.'],
-    note: 'A Letterboxd-style app of my own is in the works — it will live in the dock.',
+    lines: ['My four favourite films: the posters on the wall.'],
+    note: 'A Letterboxd-style app of my own is in the works. It will live in the dock.',
   },
   music: {
     title: 'On the record player',
@@ -393,7 +393,7 @@ export const roomExtras = {
   },
   papers: {
     title: 'Papers on my desk',
-    lines: ['Research I have worked on — printed out, of course.'],
+    lines: ['Research I have worked on, printed out, of course.'],
   },
   guitar: {
     title: 'Guitar',
@@ -401,6 +401,6 @@ export const roomExtras = {
   },
   jeepney: {
     title: 'Jeepney',
-    lines: ['The king of the road. Sakay na — hop on and it takes you back to the laptop.'],
+    lines: ['The king of the road. Sakay na: hop on and it takes you back to the laptop.'],
   },
 } as const

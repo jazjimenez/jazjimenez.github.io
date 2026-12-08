@@ -4,7 +4,7 @@ import { Bloom, EffectComposer, N8AO, SMAA, ToneMapping, Vignette } from '@react
 import { ToneMappingMode } from 'postprocessing'
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import * as THREE from 'three'
-import { CapizChandelier, Clapperboard, FairyLights, NeonFlag, Projector, Sungka } from './props2'
+import { CapizChandelier, Clapperboard, FairyLights, Projector, Sungka } from './props2'
 import FirstPersonRig, { type IntroMode, type LaptopMode } from './FirstPersonRig'
 import { activeScreen, type FocusId, type ScreenId } from './screenPortal'
 import { onLiveTextureChange } from './liveTextures'
@@ -13,7 +13,6 @@ import {
   BaybayinScroll,
   Aparador,
   Bed,
-  Bookshelf,
   CapizWindow,
   Certificates,
   Desk,
@@ -120,13 +119,14 @@ export default function Room(props: Props) {
         camera={{ fov: 62, position: SEAT_EYE.toArray(), near: 0.05, far: 60 }}
         gl={{ antialias: true, powerPreference: 'high-performance', stencil: false }}
       >
-        {/* dark "showcase" backdrop behind the dollhouse on the welcome page */}
-        <color attach="background" args={[props.intro !== 'done' ? '#0b0a09' : props.night ? '#0d0b14' : '#d9cbb5']} />
+        {/* on the welcome page there is no backdrop: the canvas is see-through, so the dollhouse sits
+            on the page's own white, the same paper as the poster (tone mapping would grey a white colour) */}
+        {props.intro === 'done' && <color attach="background" args={[props.night ? '#0d0b14' : '#d9cbb5']} />}
         {baked ? <BakedRoomScene {...props} /> : <Scene {...props} />}
         {!baked && <StaticShadows deps={[props.night, props.rainy]} />}
         <QualityGovernor tier={tier} onChange={setTier} />
         {/* ambient occlusion is baked in, so the baked room only needs bloom */}
-        {tier > 0 && <Effects night={props.night} ao={!baked && tier === 2} />}
+        {tier > 0 && <Effects night={props.night} ao={!baked && tier === 2} vignette={props.intro === 'done'} />}
       </Canvas>
       <div className="room-labels" id="room-labels" />
     </div>
@@ -240,10 +240,6 @@ function SceneObjects(p: Props) {
       <group position={[0, 2.62, -2.975]}>
         <FairyLights lit={p.night && !p.cozy} from={-2.7} to={1.05} sag={0.14} photos={[0.16, 0.36, 0.58, 0.8]} />
       </group>
-      {/* neon of the flag's triangle, sun and stars, above the bookshelf */}
-      <group position={[2.965, 2.42, -1.0]} rotation={[0, -Math.PI / 2, 0]} visible={p.intro === 'done'}>
-        <NeonFlag lit={p.night && !p.cozy} />
-      </group>
       {/* a sungka board on the floor under the window, mid-game */}
       <group position={[-2.55, 0, -0.5]} rotation={[0, Math.PI / 2 - 0.12, 0]}>
         <Sungka />
@@ -328,10 +324,6 @@ function SceneObjects(p: Props) {
       >
         <RecordPlayer playing={playing} />
       </Clickable>
-      {/* on the right wall, which the welcome page's cutaway removes */}
-      <group visible={p.intro === 'done'}>
-        <Bookshelf />
-      </group>
       <Clickable id="guitar" position={[1.6, 0, -0.05]} label="Guitar" onClick={() => p.onExtra('guitar')} labelY={1.15}>
         <GuitarStandIn />
       </Clickable>
@@ -390,9 +382,10 @@ function EnvironmentLight({ night }: { night: boolean }) {
   )
 }
 
-function Effects({ night, ao }: { night: boolean; ao: boolean }) {
-  const bloom = <Bloom mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.2} intensity={night ? 0.9 : 0.45} />
-  const vignette = <Vignette offset={0.28} darkness={0.55} />
+function Effects({ night, ao, vignette: vig }: { night: boolean; ao: boolean; vignette: boolean }) {
+  // on the welcome page (no vignette) the white backdrop is above the bloom threshold: no bloom there
+  const bloom = <Bloom mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.2} intensity={!vig ? 0 : night ? 0.9 : 0.45} />
+  const vignette = <Vignette offset={0.28} darkness={vig ? 0.55 : 0} />
   const tone = <ToneMapping mode={ToneMappingMode.AGX} />
   // SMAA (post-process anti-aliasing) keeps thin edges — window grid, book spines, shelf edges —
   // smooth instead of jagged and crawling while you turn. (MSAA renders black with this pipeline.)

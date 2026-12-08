@@ -229,8 +229,8 @@ export default function Plain({ onEnterRoom, webgl }: { onEnterRoom: () => void;
                   </a>
                 ) : (
                   pub(c.title)
-                )}{' '}
-                — {[pub(c.issuer), pub(c.date)].filter(Boolean).join(', ')}
+                )}
+                , {[pub(c.issuer), pub(c.date)].filter(Boolean).join(', ')}
               </li>
             ))}
           </ul>
@@ -254,6 +254,13 @@ export default function Plain({ onEnterRoom, webgl }: { onEnterRoom: () => void;
           ))}
           .
         </p>
+        {email && (
+          <p className="sv-cta">
+            <a className="sv-room" href={`mailto:${email}`}>
+              Email me <span aria-hidden>→</span>
+            </a>
+          </p>
+        )}
       </section>
 
       <footer className="sv-foot">

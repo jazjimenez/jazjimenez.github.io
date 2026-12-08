@@ -7,6 +7,7 @@ import { Commentary, SCENES, ScenesSlate, useGuide, WrapCredits } from './guide'
 import { setLandingPaused } from './room/landingMotion'
 import { isManilaNight, useManilaClock, useManilaWeather } from './hooks/useManila'
 import Plain from './plain/Plain'
+import Poster from './Poster'
 import type { RoomExtraKey } from './room/Room'
 import type { FocusId, ScreenId } from './room/screenPortal'
 import { PORTAL_ID } from './room/portalId'
@@ -32,7 +33,7 @@ function hasWebGL() {
 let gliding = false
 function glideTo(el: HTMLElement, top: number, done?: () => void, ms = 1050) {
   if (top > 0) setLandingPaused(true) // stop drawing the room before the first frame moves
-  if (reducedMotion()) {
+  if (reducedMotion() || ms <= 0) {
     el.scrollTop = top
     setLandingPaused(top > 0)
     return void done?.()
@@ -68,8 +69,8 @@ function useLandingSnap(scroller: React.RefObject<HTMLDivElement | null>, active
     let touchY: number | null = null
     let atTopSince = 0 // when scrolling up through the simple version last reached its top
     const simpleTop = () => document.getElementById('simple')?.offsetTop ?? el.clientHeight
-    const go = (dir: 1 | -1) => {
-      glideTo(el, dir > 0 ? simpleTop() : 0, () => (quietUntil = performance.now() + 450))
+    const go = (dir: 1 | -1, ms?: number) => {
+      glideTo(el, dir > 0 ? simpleTop() : 0, () => (quietUntil = performance.now() + 450), ms)
     }
     /** Should input in direction `dir` be taken over by a glide (true), or scroll normally (false)? */
     const takeOver = (dir: 1 | -1) => {
@@ -140,13 +141,13 @@ function useLandingSnap(scroller: React.RefObject<HTMLDivElement | null>, active
         glideTo(el, el.scrollTop > top * 0.35 ? top : 0, () => (quietUntil = performance.now() + 450), 700)
       }, 160)
     }
-    // Keyboard: Tab into the simple version (or Shift+Tab back to the welcome screen) moves the
-    // page there too, so the focused control is never off-screen.
+    // Keyboard: Tab into the simple version (or Shift+Tab back to the welcome screen) jumps the
+    // page there at once, so the focus ring is on screen the moment it lands.
     const onFocusIn = (e: FocusEvent) => {
       const t = e.target as HTMLElement
       if (gliding) return
-      if (t.closest('#simple') && el.scrollTop < simpleTop() - 2) go(1)
-      else if (t.closest('.welcome') && el.scrollTop > 2) go(-1)
+      if (t.closest('#simple') && el.scrollTop < simpleTop() - 2) go(1, 0)
+      else if (t.closest('.welcome') && el.scrollTop > 2) go(-1, 0)
     }
     el.addEventListener('focusin', onFocusIn)
     el.addEventListener('wheel', onWheel, { passive: false })
@@ -182,15 +183,14 @@ function applyLandingProgress(app: HTMLElement, p: number) {
     stage.style.transform = p > 0 ? `translate3d(0, ${(-6 * vh * e).toFixed(1)}px, 0) scale(${(1 - 0.2 * e).toFixed(4)})` : ''
     stage.style.clipPath = p > 0 ? `inset(0 round ${(28 * e).toFixed(1)}px)` : ''
   }
-  set(q('.landing-dim'), null, 0.6 * p)
+  set(q('.landing-dim'), null, 0.9 * p)
   // the title card shoots up, shrinks and fades; the letterbox bars pull away
   set(q('.welcome__card'), `translate3d(0, ${(-28 * vh * p).toFixed(1)}px, 0) scale(${(1 - 0.16 * p).toFixed(4)})`, 1 - 2 * p)
   set(q('.cine-bar--top'), `translate3d(0, ${(-100 * Math.min(1, 2 * p)).toFixed(1)}%, 0)`, null)
   set(q('.cine-bar--bottom'), null, 1 - 4 * p)
   set(q('.frame-corners'), null, 1 - 3 * p)
-  // the simple version rises as a card and grows to full width
-  set(q('.simple-section'), `scale(${(0.86 + 0.14 * p).toFixed(4)})`, null)
-  set(q('.simple-section__handle'), null, (1 - p) * 0.25)
+  // the simple version's halftone leading edge fades in as soon as the scroll starts
+  q('.simple-section')?.style.setProperty('--wave', Math.min(1, p * 5).toFixed(3))
 }
 
 /** The three places you can look from the chair, named like a shot list. */
@@ -437,7 +437,6 @@ export default function App() {
       {(view === 'landing' || view === 'arriving') && (
         <div className={`landing-scroll${view === 'arriving' ? ' landing--leaving' : ''}`} ref={scroller} onScroll={onLandingScroll}>
         <section className="welcome" aria-label="Welcome">
-          <div className="grain" aria-hidden />
           <header className="cine-bar cine-bar--top">
             <span className="cine-bar__name">{profile.name.replace(/ Jacob /, ' ')}</span>
             <span className="cine-bar__place">
@@ -445,11 +444,11 @@ export default function App() {
             </span>
           </header>
           <div className="welcome__card">
-            <h1 className="welcome__title" lang="tl">
-              <span>Kwarto</span> <em>ni Jaztin</em>
-            </h1>
+            <Poster />
+            <div className="welcome__text">
+            <h1 className="welcome__h1">Jaztin Jimenez, backend developer in Manila</h1>
             <p className="welcome__lede">
-              <i lang="tl">Kwarto</i> is Tagalog for room. This one&rsquo;s mine. I build backends and databases, and research language tech for Filipino.
+              <i lang="tl">Kwarto</i> is Tagalog for room. This one&rsquo;s mine: walk in to see my databases, my backends and my research on language tech for Filipino.
             </p>
             <div className="welcome__actions">
               <button className="btn btn--enter" onClick={() => setView('arriving')}>
@@ -461,6 +460,7 @@ export default function App() {
                 </a>
               )}
             </div>
+            </div>
           </div>
           <footer className="cine-bar cine-bar--bottom">
             <button className="welcome__more" onClick={scrollToSimple}>
@@ -469,7 +469,6 @@ export default function App() {
           </footer>
         </section>
         <section id="simple" className="simple-section" aria-label="Simple version">
-          <div className="simple-section__handle" aria-hidden />
           <Plain
             webgl
             onEnterRoom={() => {

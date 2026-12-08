@@ -5,3 +5,5 @@ site/dist/
 blender/__pycache__/
 .claude/
 .playwright-mcp/
+.taste-skill/
+site/.taste-skill/

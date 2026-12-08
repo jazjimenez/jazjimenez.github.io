@@ -98,6 +98,13 @@ export default function BakedScene({ night, cozy, rainy, playing, clickables, cu
       const againstFrontWall = (box.min.z + box.max.z) / 2 > 2.35
       // …and things mounted on the right wall (bookshelf, neon), which would float where that wall is cut away
       const onRightWall = box.min.x > 2.6
+      // the bookshelf and the flag neon above it are retired: hide them where they're baked into the GLB
+      const cy = (box.min.y + box.max.y) / 2
+      const cz = (box.min.z + box.max.z) / 2
+      if (onRightWall && cz > -1.65 && cz < -0.3 && cy > 1.4 && cy < 3.0) {
+        mesh.visible = false
+        return
+      }
       if (alongX || alongZ || againstFrontWall || onRightWall) cutawayTrim.push(mesh)
       if (tagged(mesh, 'nobake_outside')) {
         outside = mesh
