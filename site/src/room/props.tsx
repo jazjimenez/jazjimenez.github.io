@@ -1,9 +1,8 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { RoundedBox } from '@react-three/drei'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import {
-  baybayinTexture,
   certificateTexture,
   codeEditorTexture,
   monitorTexture,
@@ -407,35 +406,6 @@ export function CapizWindow({ night, rainy }: { night: boolean; rainy: boolean }
       {/* left sash closed (front track), right sash slid behind it (back track): the right part is open */}
       {sash(-wi / 2 + sashW / 2, -0.06)}
       {sash(-wi / 2 + sashW / 2 + 0.14, -0.11)}
-    </group>
-  )
-}
-
-export function BaybayinScroll() {
-  const [tex, setTex] = useState<THREE.Texture | null>(null)
-  useEffect(() => {
-    let alive = true
-    document.fonts
-      .load('64px "Noto Sans Tagalog"', 'ᜆᜄᜊᜌ᜔')
-      .catch(() => {})
-      .finally(() => alive && setTex(baybayinTexture()))
-    return () => {
-      alive = false
-    }
-  }, [])
-  return (
-    <group rotation={[0, Math.PI / 2, 0]}>
-      <mesh position={[0, 0, 0.01]}>
-        <planeGeometry args={[0.5, 1.0]} />
-        {/* keyed so the material recompiles once the texture exists */}
-        <meshStandardMaterial key={tex ? 'tex' : 'plain'} map={tex} color={tex ? '#ffffff' : '#f1e4c4'} />
-      </mesh>
-      {[0.52, -0.52].map((y) => (
-        <mesh key={y} position={[0, y, 0.03]} rotation={[0, 0, Math.PI / 2]}>
-          <cylinderGeometry args={[0.022, 0.022, 0.6, 12]} />
-          <meshStandardMaterial color={WOOD_DARK} />
-        </mesh>
-      ))}
     </group>
   )
 }

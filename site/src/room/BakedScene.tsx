@@ -169,6 +169,11 @@ export default function BakedScene({ night, cozy, rainy, playing, clickables, cu
       const hotKey = Object.keys(HOT).find((k) => tagged(mesh, k))
       if (hotKey) emitters.push({ key: hotKey, mesh, normal: m, hot: new THREE.MeshBasicMaterial({ color: HOT[hotKey], toneMapped: false }) })
     })
+    // the capiz chandelier is retired: hide the group that holds its bulb (rings, shells, threads)
+    const chandelier = nodes.emit_ceiling?.parent
+    if (chandelier && chandelier !== gltf.scene) chandelier.visible = false
+    // …and so is the baybayin scroll (gone from the GLB after the next re-bake)
+    if (nodes.clk_baybayin) nodes.clk_baybayin.visible = false
     focusTargets.certs.mesh = nodes.clk_credentials ?? null
     return { baked, flat, emitters, outside: outside as THREE.Mesh | null, nodes, cutawayTrim, screenMats }
   }, [gltf, dayMap, nightMap, cozyMap])

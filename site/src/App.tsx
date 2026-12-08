@@ -429,7 +429,7 @@ export default function App() {
             night={night}
             cozy={cozy}
             onLamp={() => {
-              // daytime: jump straight to a cozy night; at night: toggle the big light
+              // daytime: jump straight to a cozy night; at night: toggle the other lights
               if (!night) {
                 setNightOverride(true)
                 setCozy(true)

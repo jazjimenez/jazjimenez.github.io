@@ -22,7 +22,6 @@ export const SCENES: Scene[] = [
   { id: 'jeepney', name: 'The jeepney', hint: 'The king of the road, parked on my desk.' },
   { id: 'cork', name: 'The corkboard', hint: 'Notes to self, pinned by the window.' },
   { id: 'parol', name: 'The parol', hint: 'A star that turns day into night.' },
-  { id: 'baybayin', name: 'The baybayin scroll', hint: 'An old script, hanging on the window wall.' },
   { id: 'films', name: 'My top 4', hint: 'Four favourites, no frames.' },
   { id: 'credentials', name: 'The certificates', hint: 'Framed, and proud of it.' },
   { id: 'record', name: 'The record player', hint: 'Something that spins.' },
@@ -46,7 +45,8 @@ type Saved = { found: string[]; heardCommentary: boolean; wrapped: boolean }
 function load(): Saved {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) ?? '{}')
-    return { found: Array.isArray(s.found) ? s.found : [], heardCommentary: !!s.heardCommentary, wrapped: !!s.wrapped }
+    // drop scenes that no longer exist (e.g. the retired baybayin scroll) so the count stays right
+    return { found: Array.isArray(s.found) ? s.found.filter((id: string) => SCENES.some((x) => x.id === id)) : [], heardCommentary: !!s.heardCommentary, wrapped: !!s.wrapped }
   } catch {
     return { found: [], heardCommentary: false, wrapped: false }
   }

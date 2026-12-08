@@ -44,6 +44,9 @@ scene = bpy.context.scene
 sys.path.insert(0, HERE)
 import models  # noqa: E402
 detailed = models.replace_all(scene)
+# Real CC0 models from Poly Haven in place of the site's `ph_*` stand-ins (see polyhaven_models.py).
+import polyhaven_models  # noqa: E402
+detailed |= polyhaven_models.replace_placeholders(scene)
 
 meshes = [o for o in scene.objects if o.type == 'MESH']
 targets = [o for o in meshes if not o.name.startswith('nobake_')]
@@ -285,10 +288,8 @@ def setup_night(cozy=False):
         emission('emit_fairy', (1, 0.7, 0.35), 0)
         emission('emit_bedglow', (1, 0.78, 0.5), 0)
         return
-    # the capiz chandelier: a bare bulb hanging inside rings of shells, so it shines every way and
-    # the shells throw their dappled shadows across the ceiling and walls
-    ceil = world_pos('emit_ceiling', b(0, 2.59, 0))
-    add_light('POINT', 'ceiling_light', ceil, 170, (1.0, 0.82, 0.6), size=0.05)
+    # no ceiling light: the capiz chandelier is retired, so night is lit by the parol, the fairy
+    # lights, the desk lamp and the screens
     # neon flag and fairy lights: small warm sources so their glow lands on the walls cleanly
     neon = world_pos('emit_neon', None)
     if neon is not None:

@@ -4,13 +4,12 @@ import { Bloom, EffectComposer, N8AO, SMAA, ToneMapping, Vignette } from '@react
 import { ToneMappingMode } from 'postprocessing'
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import * as THREE from 'three'
-import { CapizChandelier, Clapperboard, FairyLights, Projector, Sungka } from './props2'
+import { Clapperboard, FairyLights, Projector, Sungka } from './props2'
 import FirstPersonRig, { type IntroMode, type LaptopMode } from './FirstPersonRig'
 import { activeScreen, type FocusId, type ScreenId } from './screenPortal'
 import { onLiveTextureChange } from './liveTextures'
 import { SEAT_EYE, SUN_POSITION, WINDOW_CENTER } from './layout'
 import {
-  BaybayinScroll,
   Aparador,
   Bed,
   CapizWindow,
@@ -35,6 +34,7 @@ import {
   PaperStack,
   WallClock,
 } from './props'
+import { Nightstand, PolyHaven, RoundRug, RubberPlant, SnakePlant, Succulent } from './props3'
 import BakedScene, { BAKED_GLB, type ClickSpec } from './BakedScene'
 import RoomKeys from './RoomKeys'
 import Shell from './Shell'
@@ -42,7 +42,7 @@ import { InkEffect } from './InkEffect'
 import SunShafts from './SunShafts'
 import { clockFaceTexture } from './textures'
 
-export type RoomExtraKey = 'films' | 'music' | 'baybayin' | 'parol' | 'jeepney' | 'guitar' | 'papers'
+export type RoomExtraKey = 'films' | 'music' | 'parol' | 'jeepney' | 'guitar' | 'papers'
 
 type Props = {
   night: boolean
@@ -165,7 +165,7 @@ const GuideCtx = createContext<{ hintId: string | null; onDiscover: (id: string)
 
 function lampLabel(p: Props) {
   if (!p.night) return 'Desk lamp — click for a cozy night'
-  return p.cozy ? 'Turn the big light back on' : 'Just the desk lamp, please'
+  return p.cozy ? 'Turn the other lights back on' : 'Just the desk lamp, please'
 }
 
 /** Baked room: same camera, sunbeams and interactions, but all lighting comes from the lightmaps. */
@@ -179,7 +179,6 @@ function BakedRoomScene(p: Props) {
     { id: 'jeepney', label: 'Jeepney', labelY: 0.3, onClick: () => p.onExtra('jeepney') },
     { id: 'credentials', label: 'Certificates — take a closer look', labelY: 0.32, onClick: () => p.onFocus('certs') },
     { id: 'parol', label: p.night ? 'Parol — turn the day back on' : 'Parol — make it night', labelY: -0.75, onClick: p.onToggleNight },
-    { id: 'baybayin', label: 'Baybayin scroll', labelY: 0.7, onClick: () => p.onExtra('baybayin') },
     { id: 'lamp', label: lampLabel(p), labelY: 0.82, onClick: p.onLamp },
     { id: 'papers', label: 'My papers', labelY: 0.12, onClick: () => p.onExtra('papers') },
     { id: 'guitar', label: 'Guitar', labelY: 1.15, onClick: () => p.onExtra('guitar') },
@@ -246,7 +245,6 @@ function SceneObjects(p: Props) {
 
       <Shell night={p.night} rainy={p.rainy} cutaway={p.intro !== 'done'} />
       <SunShafts strength={p.night ? 0 : p.rainy ? 0.3 : 1} />
-      <CapizChandelier on={p.night && !p.cozy} />
       {/* string lights with polaroids, high across the back wall */}
       <group position={[0, 2.62, -2.975]}>
         <FairyLights lit={p.night && !p.cozy} from={-2.7} to={1.05} sag={0.14} photos={[0.16, 0.36, 0.58, 0.8]} />
@@ -255,9 +253,33 @@ function SceneObjects(p: Props) {
       <group position={[-2.55, 0, -0.5]} rotation={[0, Math.PI / 2 - 0.12, 0]}>
         <Sungka />
       </group>
-      {/* the projector on the record cabinet, lens to the room */}
-      <group position={[1.6, 0.62, -2.62]} rotation={[0, Math.PI / 2, 0]} scale={0.85}>
-        <Projector />
+      {/* the projector on the record cabinet, lens to the room: a real 8 mm one at bake time */}
+      <PolyHaven id="filmstrip_projector_8mm" position={[1.56, 0.62, -2.62]} rotation={[0, Math.PI / 2, 0]} scale={0.8}>
+        <group scale={0.85}>
+          <Projector />
+        </group>
+      </PolyHaven>
+      {/* a small succulent at the cabinet's other end */}
+      <PolyHaven id="potted_plant_04" position={[2.5, 0.62, -2.58]} rotation={[0, -0.4, 0]}>
+        <Succulent />
+      </PolyHaven>
+
+      {/* real CC0 pieces, kept sparse (see props3.tsx): a plant in each empty corner, a nightstand by
+          the bed's head, a rug to ground the middle of the floor */}
+      <PolyHaven id="potted_plant_02" position={[-2.6, 0, -2.58]} rotation={[0, 0.6, 0]}>
+        <SnakePlant />
+      </PolyHaven>
+      <PolyHaven id="pachira_aquatica_01" position={[-2.5, 0, 2.45]} rotation={[0, 0.4, 0]}>
+        <RubberPlant />
+      </PolyHaven>
+      <PolyHaven id="painted_wooden_nightstand" position={[2.72, 0, -0.06]} rotation={[0, -Math.PI / 2, 0]}>
+        <group rotation={[0, Math.PI / 2, 0]}>
+          <Nightstand />
+        </group>
+      </PolyHaven>
+      <PolyHaven id="alarm_clock_01" position={[2.78, 0.62, 0.06]} rotation={[0, -Math.PI / 2 - 0.4, 0]} />
+      <group position={[-0.3, 0, 0.6]}>
+        <RoundRug />
       </group>
       {/* a slate leaning on the wall at the desk's corner */}
       <group position={[0.86, 0.75, -2.935]} rotation={[-0.14, -0.18, 0]}>
@@ -317,9 +339,6 @@ function SceneObjects(p: Props) {
       </group>
       <Clickable id="parol" position={[-2.2, 2.4, -1.9]} label={p.night ? 'Parol — turn the day back on' : 'Parol — make it night'} onClick={p.onToggleNight} labelY={-0.75}>
         <Parol lit={p.night && !p.cozy} />
-      </Clickable>
-      <Clickable id="baybayin" position={[-2.98, 1.75, 1.4]} label="Baybayin scroll" onClick={() => p.onExtra('baybayin')} labelY={0.7}>
-        <BaybayinScroll />
       </Clickable>
 
       {/* to your right: music, films, bed */}

@@ -180,22 +180,6 @@ export function paperPageTexture(title: string, authors: string, seed = 3) {
   })
 }
 
-/** Paper scroll with "TagaBaybay" in baybayin. Call after the font has loaded. */
-export function baybayinTexture() {
-  return canvasTexture(256, 512, (g) => {
-    g.fillStyle = '#f1e4c4'
-    g.fillRect(0, 0, 256, 512)
-    g.fillStyle = '#6b4a2a'
-    g.fillRect(0, 0, 256, 18)
-    g.fillRect(0, 494, 256, 18)
-    g.fillStyle = '#2a1a10'
-    g.textAlign = 'center'
-    g.font = '64px "Noto Sans Tagalog", sans-serif'
-    const glyphs = ['ᜆ', 'ᜄ', 'ᜊᜌ᜔', 'ᜊᜌ᜔']
-    glyphs.forEach((ch, i) => g.fillText(ch, 128, 110 + i * 100))
-  })
-}
-
 /** Framed certificate on the wall: sharp enough to read when you zoom in on it. */
 export function certificateTexture(kicker: string, title: string, lines: string[], seal = '#b03a2e') {
   const W = 1024

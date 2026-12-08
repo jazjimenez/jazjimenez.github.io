@@ -380,13 +380,6 @@ export const roomExtras = {
     title: 'On the record player',
     lines: ['TODO: an album you keep coming back to', 'TODO: what you listen to while coding'],
   },
-  baybayin: {
-    title: 'Baybayin',
-    lines: [
-      'ᜆᜄᜊᜌ᜔ᜊᜌ᜔ — "TagaBaybay", written in baybayin, the pre-colonial script of the Tagalog language.',
-      'Baybayin is an abugida: each character is a consonant with an inherent "a", and marks above or below change the vowel.',
-    ],
-  },
   parol: {
     title: 'Parol',
     lines: ['The Filipino Christmas star lantern. Click it to switch the room between day and night.'],

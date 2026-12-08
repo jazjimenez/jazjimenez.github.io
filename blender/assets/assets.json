@@ -1,0 +1,38 @@
+{
+  "potted_plant_02": {
+    "name": "Potted Plant 02",
+    "url": "https://polyhaven.com/a/potted_plant_02",
+    "license": "CC0",
+    "type": "model"
+  },
+  "pachira_aquatica_01": {
+    "name": "Pachira Aquatica 01",
+    "url": "https://polyhaven.com/a/pachira_aquatica_01",
+    "license": "CC0",
+    "type": "model"
+  },
+  "potted_plant_04": {
+    "name": "Potted Plant 04",
+    "url": "https://polyhaven.com/a/potted_plant_04",
+    "license": "CC0",
+    "type": "model"
+  },
+  "painted_wooden_nightstand": {
+    "name": "Painted Wooden Nightstand",
+    "url": "https://polyhaven.com/a/painted_wooden_nightstand",
+    "license": "CC0",
+    "type": "model"
+  },
+  "alarm_clock_01": {
+    "name": "Alarm Clock 01",
+    "url": "https://polyhaven.com/a/alarm_clock_01",
+    "license": "CC0",
+    "type": "model"
+  },
+  "filmstrip_projector_8mm": {
+    "name": "Filmstrip Projector 8mm",
+    "url": "https://polyhaven.com/a/filmstrip_projector_8mm",
+    "license": "CC0",
+    "type": "model"
+  }
+}
