@@ -47,6 +47,8 @@ type Props = {
   clickables: ClickSpec[]
   /** Seen from outside (welcome page): hide the street backdrop that would float behind the room. */
   cutaway: boolean
+  /** Ink mode (?ink): drop the colour textures so only the baked light is left to print as halftone. */
+  ink?: boolean
 }
 
 /** Name of the nearest clk_* ancestor, i.e. which interactive object was hit. */
@@ -56,7 +58,7 @@ function clickId(o: THREE.Object3D | null): string | null {
 }
 const tagged = (o: THREE.Object3D, prefix: string) => o.name.startsWith(prefix) || !!o.parent?.name.startsWith(prefix)
 
-export default function BakedScene({ night, cozy, rainy, playing, clickables, cutaway }: Props) {
+export default function BakedScene({ night, cozy, rainy, playing, clickables, cutaway, ink = false }: Props) {
   const invalidate = useThree((s) => s.invalidate)
   const gltf = useGLTF(BAKED_GLB)
   const [dayMap, nightMap, cozyMap] = useLoader(THREE.TextureLoader, [LIGHTMAP_DAY, LIGHTMAP_NIGHT, LIGHTMAP_COZY])
@@ -76,6 +78,8 @@ export default function BakedScene({ night, cozy, rainy, playing, clickables, cu
       t.anisotropy = 8
     }
     const baked: (THREE.MeshBasicMaterial | THREE.MeshStandardMaterial)[] = []
+    // textured surfaces that ink mode flattens to plain white (cut-outs and live pictures keep theirs)
+    const flat: { m: THREE.MeshBasicMaterial | THREE.MeshStandardMaterial; map: THREE.Texture | null; color: THREE.Color }[] = []
     const emitters: { key: string; mesh: THREE.Mesh; normal: THREE.Material; hot: THREE.Material }[] = []
     const screenMats: THREE.MeshBasicMaterial[] = []
     let outside: THREE.Mesh | null = null
@@ -160,12 +164,13 @@ export default function BakedScene({ night, cozy, rainy, playing, clickables, cu
         ? new THREE.MeshStandardMaterial({ ...common, roughness: src.roughness, metalness: src.metalness, envMapIntensity: 0.45 })
         : new THREE.MeshBasicMaterial(common)
       baked.push(m)
+      if (!cutout && !liveMap) flat.push({ m, map: m.map, color: m.color.clone() })
       mesh.material = m
       const hotKey = Object.keys(HOT).find((k) => tagged(mesh, k))
       if (hotKey) emitters.push({ key: hotKey, mesh, normal: m, hot: new THREE.MeshBasicMaterial({ color: HOT[hotKey], toneMapped: false }) })
     })
     focusTargets.certs.mesh = nodes.clk_credentials ?? null
-    return { baked, emitters, outside: outside as THREE.Mesh | null, nodes, cutawayTrim, screenMats }
+    return { baked, flat, emitters, outside: outside as THREE.Mesh | null, nodes, cutawayTrim, screenMats }
   }, [gltf, dayMap, nightMap, cozyMap])
 
   // Day / night / rain: swap the lightmap, light up the emitters, change the view outside.
@@ -190,6 +195,19 @@ export default function BakedScene({ night, cozy, rainy, playing, clickables, cu
     invalidate()
   }, [night, cozy, rainy, scene, dayMap, nightMap, cozyMap, outsideTex, invalidate])
 
+
+  useEffect(() => {
+    for (const f of scene.flat) {
+      f.m.map = ink ? null : f.map
+      // keep a hint of each surface's own tone so dark things (monitor, record) still read darker
+      if (ink) {
+        const l = 0.2126 * f.color.r + 0.7152 * f.color.g + 0.0722 * f.color.b
+        f.m.color.setScalar(f.map ? 0.85 : 0.35 + 0.65 * Math.min(1, l * 1.4))
+      } else f.m.color.copy(f.color)
+      f.m.needsUpdate = true
+    }
+    invalidate()
+  }, [ink, scene, invalidate])
 
   // Pre-warm the GPU: upload every texture (all three lightmaps included) and compile every shader
   // up front. Otherwise each is uploaded the first time it comes into view, and the first turn

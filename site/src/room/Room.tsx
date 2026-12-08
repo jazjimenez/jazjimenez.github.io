@@ -38,6 +38,7 @@ import {
 import BakedScene, { BAKED_GLB, type ClickSpec } from './BakedScene'
 import RoomKeys from './RoomKeys'
 import Shell from './Shell'
+import { InkEffect } from './InkEffect'
 import SunShafts from './SunShafts'
 import { clockFaceTexture } from './textures'
 
@@ -86,6 +87,8 @@ type Props = {
  */
 type Tier = 0 | 1 | 2
 const TIER_DPR: Record<Tier, number> = { 0: 1, 1: 1.25, 2: 2 }
+/** Ink mode: the room as a two-colour pen-and-halftone print (prototype, ?ink in the URL). */
+const INK = typeof window !== 'undefined' && new URLSearchParams(location.search).has('ink')
 const START_TIER: Tier = typeof window !== 'undefined' && window.innerWidth < 720 ? 1 : 2
 
 /** Use the Blender-baked room when its files are deployed; otherwise the realtime-lit room. */
@@ -129,7 +132,11 @@ export default function Room(props: Props) {
         {!baked && <StaticShadows deps={[props.night, props.rainy]} />}
         <QualityGovernor tier={tier} onChange={setTier} />
         {/* ambient occlusion is baked in, so the baked room only needs bloom */}
-        {tier > 0 && <Effects night={props.night} ao={!baked && tier === 2} vignette={props.intro === 'done'} />}
+        {INK ? (
+          <InkEffects night={props.night} cozy={props.cozy} />
+        ) : (
+          tier > 0 && <Effects night={props.night} ao={!baked && tier === 2} vignette={props.intro === 'done'} />
+        )}
       </Canvas>
       <div className="room-labels" id="room-labels" />
     </div>
@@ -211,6 +218,7 @@ function BakedRoomScene(p: Props) {
         playing={playing}
         clickables={live}
         cutaway={p.intro !== 'done'}
+        ink={INK}
       />
     </>
   )
@@ -382,6 +390,32 @@ function EnvironmentLight({ night }: { night: boolean }) {
         <Lightformer form="rect" intensity={0.35} color="#e8c9a0" position={[5, 1.5, 0]} rotation-y={-Math.PI / 2} scale={[6, 3, 1]} />
       </Environment>
     </>
+  )
+}
+
+// Day: navy and blue ink on white paper. Night: a blueprint, cream on navy.
+const INK_DAY = { paper: '#ffffff', ink: '#3034b8', line: '#16185e' }
+const INK_NIGHT = { paper: '#16185e', ink: '#f4ead8', line: '#16185e' }
+
+function InkEffects({ night, cozy }: { night: boolean; cozy: boolean }) {
+  const effect = useMemo(() => new InkEffect(), [])
+  const dpr = useThree((s) => s.viewport.dpr)
+  const invalidate = useThree((s) => s.invalidate)
+  useEffect(() => {
+    // at night the dots are the light (cream on navy), so flip which end of the brightness range inks
+    effect.set(
+      night
+        ? { colors: { ...INK_NIGHT, ink: INK_NIGHT.paper, paper: INK_NIGHT.ink }, dpr, lift: cozy ? 0.3 : 0.45, shade: 0.0 }
+        : { colors: INK_DAY, dpr, lift: 0.5, shade: 0.04 },
+    )
+    invalidate()
+  }, [effect, night, cozy, dpr, invalidate])
+  useEffect(() => () => effect.dispose(), [effect])
+  return (
+    <EffectComposer multisampling={0}>
+      <primitive object={effect} dispose={null} />
+      <SMAA />
+    </EffectComposer>
   )
 }
 
