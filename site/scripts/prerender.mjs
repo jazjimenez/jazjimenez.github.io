@@ -17,7 +17,7 @@ try {
   const { default: Plain } = await vite.ssrLoadModule('/src/plain/Plain.tsx')
   const c = await vite.ssrLoadModule('/src/data/content.ts')
   const { isPublicProject, pub, pubList, realEmail, realLink, shortUrl } = await vite.ssrLoadModule('/src/data/publish.ts')
-  const { profile, projects, papers, skills, education, credentials, letterboxd } = c
+  const { profile, projects, papers, skills, education, credentials, experience, letterboxd } = c
   const site = profile.siteUrl
   const email = realEmail(profile.email)
   const links = profile.links.filter(realLink)
@@ -30,12 +30,14 @@ try {
     '@type': 'Person',
     name: profile.name,
     url: site,
-    jobTitle: 'Software Developer (Backend & Databases)',
+    jobTitle: 'Senior Full-Stack Web Developer, Archers Network',
+    worksFor: { '@type': 'Organization', name: 'Archers Network, De La Salle University' },
     description: profile.summary,
     ...(email && { email: `mailto:${email}` }),
     ...(profile.phone && { telephone: profile.phone }),
     address: { '@type': 'PostalAddress', addressLocality: 'Manila', addressCountry: 'PH' },
     alumniOf: { '@type': 'CollegeOrUniversity', name: 'De La Salle University', address: 'Manila, Philippines' },
+    hasCredential: credentials.filter((x) => x.url).map((x) => ({ '@type': 'EducationalOccupationalCredential', name: x.title, recognizedBy: { '@type': 'Organization', name: x.issuer }, url: x.url })),
     knowsAbout: [...new Set(skills.flatMap((g) => pubList(g.items)).concat(profile.interests.slice(0, 5)))],
     knowsLanguage: profile.spokenLanguages,
     ...(pub(profile.lookingFor) && { seeks: { '@type': 'Demand', description: pub(profile.lookingFor) } }),
@@ -87,9 +89,17 @@ try {
   md.push(`- Website: ${site}`)
   if (existsSync(resolve(root, 'public', profile.resume))) md.push(`- Resume (PDF): ${new URL(profile.resume, site)}`)
   md.push(`- Location: ${profile.location}`, '')
-  md.push('## At a glance', '', '- Focus: Backend development, database design, Filipino NLP research')
+  md.push('## At a glance', '', '- Focus: Backend development, database design, cloud (AWS), Filipino NLP research')
   if (pub(profile.lookingFor)) md.push(`- Looking for: ${pub(profile.lookingFor)}`)
   md.push(`- Education: ${pub(education[0].degree)}, ${education[0].school}`, `- Languages: ${profile.spokenLanguages.join(', ')}`, '')
+  md.push('## Experience & leadership', '')
+  for (const r of experience) {
+    md.push(`### ${r.role}, ${r.org}`, '', `*${[r.dates, r.place].join(' · ')}*`, '')
+    if (r.orgNote) md.push(r.orgNote, '')
+    for (const x of r.points) md.push(`- ${x}`)
+    if (r.link) md.push(`- ${r.link.label}: ${r.link.url}`)
+    md.push('')
+  }
   md.push('## Projects', '')
   for (const p of projects.filter(isPublicProject)) {
     md.push(`### ${p.title}`, '')
@@ -114,8 +124,8 @@ try {
     md.push(`- ${[pub(e.degree), e.school, pub(e.dates)].filter(Boolean).join(', ')}`)
     for (const n of pubList(e.notes)) md.push(`  - ${n}`)
   }
-  const creds = credentials.filter((x) => pub(x.title) && !papers.some((p) => p.title === x.title) && !/^BS /.test(x.title))
-  for (const x of creds) md.push(`- ${pub(x.title)}, ${[pub(x.issuer), pub(x.date)].filter(Boolean).join(', ')}`)
+  const creds = credentials.filter((x) => pub(x.title) && !papers.some((p) => p.title === x.title) && !/^(BS |Dean's List)/.test(x.title))
+  for (const x of creds) md.push(`- ${pub(x.title)}, ${[pub(x.issuer), pub(x.date)].filter(Boolean).join(', ')}${x.url ? ` (${x.url})` : ''}`)
   md.push('', '## About', '')
   for (const s of pubList(profile.about)) md.push(s, '')
   md.push(`Favourite films: ${letterboxd.favorites.map((f) => `${f.title} (${f.year})`).join(', ')}. Letterboxd: ${letterboxd.profile}`, '')

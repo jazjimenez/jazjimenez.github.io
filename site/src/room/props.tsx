@@ -488,7 +488,7 @@ export function Certificates() {
     const paper = papers[0]
     const degree = education[0]
     return [
-      certificateTexture('IEEE TENCON 2026 · Accepted paper', paper.title, [paper.authors, pub(paper.venue)]),
+      certificateTexture('IEEE TENCON 2026 · Published paper', paper.title, [paper.authors, pub(paper.venue)]),
       certificateTexture(degree.school, pub(degree.degree) || 'Computer Science', ['College of Computer Studies', ...pubList(degree.notes).slice(0, 1)], '#1f6b45'),
     ]
   }, [])

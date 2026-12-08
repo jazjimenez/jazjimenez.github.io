@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { credentials, letterboxd, papers, profile, projects, roomExtras, TMDB_CREDIT } from '../data/content'
+import { credentials, experience, letterboxd, papers, profile, projects, roomExtras, TMDB_CREDIT } from '../data/content'
 import { EXAMPLE_WORDS, lookup, type Trace } from '../data/tagabaybay'
 import type { OpenApp } from './Desktop'
 import { AppIcon } from './icons'
@@ -155,6 +155,18 @@ export function AboutApp({ open }: { open: OpenApp }) {
       {pubList(profile.about).map((s, i) => (
         <p key={i}>{s}</p>
       ))}
+      <h3>Experience</h3>
+      <ul className="creds">
+        {experience.map((r) => (
+          <li key={r.org + r.role} className="creds__item">
+            <div>
+              <div className="creds__title">{r.role}</div>
+              <div className="muted">{[r.org, r.dates].join(' · ')}</div>
+              <div className="creds__detail">{r.points[0]}</div>
+            </div>
+          </li>
+        ))}
+      </ul>
       <h3>What I'm into</h3>
       <div className="chips">
         {profile.interests.map((s) => (
@@ -228,6 +240,11 @@ export function CredentialsApp() {
               <div className="creds__title">{pub(c.title)}</div>
               <div className="muted">{[pub(c.issuer), pub(c.date)].filter(Boolean).join(' · ')}</div>
               {pub(c.detail) && <div className="creds__detail">{pub(c.detail)}</div>}
+              {c.url && (
+                <a className="creds__detail" href={c.url} target="_blank" rel="noreferrer">
+                  Verify ↗
+                </a>
+              )}
             </div>
           </li>
         ))}
@@ -322,7 +339,7 @@ export function TagaBaybayApp({ initialWord }: { initialWord?: string }) {
         </div>
       )}
       <footer className="tb__foot muted">
-        Rule-based rewrite cascade · MangoCats Research Group, DLSU · forthcoming at IEEE TENCON 2026
+        Rule-based rewrite cascade · MangoCats Research Group, DLSU · published at IEEE TENCON 2026
       </footer>
     </div>
   )

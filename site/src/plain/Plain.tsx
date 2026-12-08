@@ -1,4 +1,4 @@
-import { credentials, education, letterboxd, papers, profile, projects, skills } from '../data/content'
+import { credentials, education, experience, letterboxd, papers, profile, projects, skills } from '../data/content'
 import { isPublicProject, pub, pubList, realEmail, realLink, shortUrl, telHref } from '../data/publish'
 
 const RESUME_URL = `${import.meta.env.BASE_URL}${profile.resume}`
@@ -14,7 +14,7 @@ export default function Plain({ onEnterRoom, webgl }: { onEnterRoom: () => void;
   const links = profile.links.filter(realLink)
   const lookingFor = pub(profile.lookingFor)
   const work = projects.filter(isPublicProject).map((p) => ({ ...p, summary: pubList(p.summary), highlights: pubList(p.highlights), stack: pubList(p.stack) }))
-  const otherCreds = credentials.filter((c) => pub(c.title) && !papers.some((p) => p.title === c.title) && !/^BS /.test(c.title))
+  const otherCreds = credentials.filter((c) => pub(c.title) && !papers.some((p) => p.title === c.title) && !/^(BS |Dean's List)/.test(c.title))
   // With WebGL the landing page's "Kwarto ni Jaztin" is the page's h1 and this is a section of it;
   // on its own (no WebGL, or the pre-rendered HTML crawlers read) the name is the h1.
   const Name = webgl ? 'h2' : 'h1'
@@ -74,7 +74,7 @@ export default function Plain({ onEnterRoom, webgl }: { onEnterRoom: () => void;
         <p className="sv-summary">{profile.summary}</p>
         <dl className="sv-glance">
           <dt>Focus</dt>
-          <dd>Backend development · Database design · Filipino NLP research</dd>
+          <dd>Backend development · Database design · Cloud (AWS) · Filipino NLP research</dd>
           {lookingFor && (
             <>
               <dt>Looking for</dt>
@@ -90,6 +90,34 @@ export default function Plain({ onEnterRoom, webgl }: { onEnterRoom: () => void;
           <dt>Languages</dt>
           <dd>{profile.spokenLanguages.join(', ')}</dd>
         </dl>
+      </section>
+
+      <section className="sv-sec" aria-labelledby="sv-experience">
+        <h2 id="sv-experience">
+          Experience &amp; leadership
+        </h2>
+        {experience.map((r) => (
+          <article key={r.org + r.role} className="sv-proj">
+            <h3>{r.role}</h3>
+            <p className="sv-meta">{[r.org, r.dates, r.place].join(' · ')}</p>
+            {r.orgNote && <p className="sv-tagline">{r.orgNote}</p>}
+            <ul className="sv-points">
+              {r.points.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+            {r.link && (
+              <ul className="sv-links">
+                <li>
+                  <a href={r.link.url} target="_blank" rel="noreferrer">
+                    {r.link.label}
+                  </a>{' '}
+                  <span className="sv-url">{shortUrl(r.link.url)}</span>
+                </li>
+              </ul>
+            )}
+          </article>
+        ))}
       </section>
 
       <section className="sv-sec" aria-labelledby="sv-projects">
@@ -195,7 +223,14 @@ export default function Plain({ onEnterRoom, webgl }: { onEnterRoom: () => void;
           <ul className="sv-points">
             {otherCreds.map((c) => (
               <li key={c.title}>
-                {pub(c.title)} — {[pub(c.issuer), pub(c.date)].filter(Boolean).join(', ')}
+                {c.url ? (
+                  <a href={c.url} target="_blank" rel="noreferrer">
+                    {pub(c.title)}
+                  </a>
+                ) : (
+                  pub(c.title)
+                )}{' '}
+                — {[pub(c.issuer), pub(c.date)].filter(Boolean).join(', ')}
               </li>
             ))}
           </ul>

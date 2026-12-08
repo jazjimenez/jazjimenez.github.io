@@ -23,6 +23,7 @@ export type Credential = {
   issuer: string
   date: string
   detail?: string
+  url?: string
 }
 
 export const profile = {
@@ -33,7 +34,8 @@ export const profile = {
   school: 'De La Salle University — College of Computer Studies',
   about: [
     "Hi! I'm Jaztin. I like the parts of software you don't see: how data is shaped, stored, queried and moved around. Database design and backend systems are where I'm happiest.",
-    'I also do research on language technology for Filipino, a low-resource language that still gets far less attention from NLP tools than it deserves. My work so far covers loanword spelling (TagaBaybay) and a dataset pipeline for Filipino-English audio-visual speech recognition.',
+    'I also do research on language technology for Filipino, a low-resource language that still gets far less attention from NLP tools than it deserves. My work so far covers loanword spelling (TagaBaybay, published at IEEE TENCON 2026) and, for my thesis, a pipeline for building a Filipino-English code-switched audio-visual speech dataset.',
+    "I want to build things that help the Philippine community, especially around language, culture and inclusive technology. Outside class I build and run the website of Archers Network, DLSU's student TV network, and I chaired a shared task on Philippine language similarity at AILRIC 2026.",
     'Outside of code: films and music, probably in that order. (TODO: add a line or two in your own voice.)',
   ],
   interests: ['Database design', 'Backend systems', 'Data pipelines', 'Filipino NLP', 'Speech & audio-visual data', 'Films', 'Music'],
@@ -42,7 +44,7 @@ export const profile = {
   phone: '+63 928 228 8177',
   links: [
     { label: 'GitHub', url: 'https://github.com/jazjimenez' },
-    { label: 'LinkedIn', url: 'https://www.linkedin.com/' }, // TODO: your LinkedIn
+    { label: 'LinkedIn', url: 'https://www.linkedin.com/in/jazjimenez' },
   ] as Link[],
   /** Put your resume at site/public/resume.pdf */
   resume: 'resume.pdf',
@@ -50,7 +52,7 @@ export const profile = {
   siteUrl: 'https://jazjimenez.github.io/',
   /** One-paragraph summary: the first thing a recruiter (or an AI screener) reads. */
   summary:
-    'Computer Science student at De La Salle University focused on backend development and database design, with research in Filipino natural language processing. Co-author of TagaBaybay, a rule-based system for respelling English loanwords in Filipino (accepted at IEEE TENCON 2026). Has built a PostgreSQL-backed records system for a poultry-farm client (as QA and analyst on a Scrum team) and OnRecord, a full-stack music database and forum (Node.js, Express, MongoDB). Undergraduate thesis: a dataset pipeline for Filipino-English audio-visual speech recognition.',
+    "Computer Science student (Software Technology) at De La Salle University (expected to graduate August 2027), focused on backend development and database design, with research in Filipino natural language processing. Co-author of TagaBaybay, a rule-based system for respelling English loanwords in Filipino, published at IEEE TENCON 2026. Senior Full-Stack Web Developer at Archers Network, DLSU's student TV network: built the website's content management system and backend, and deployed it on AWS. Built the PostgreSQL database for a poultry-farm client's records system, and chaired the Philippine Language Similarity shared task at AILRIC 2026. AWS Certified Cloud Practitioner.",
   /** What you're looking for. Text in "(TODO …)" is hidden from the public page. */
   lookingFor: 'Backend, database or data engineering roles — internship or entry-level. (TODO: confirm the role types and your availability date)',
   spokenLanguages: ['English', 'Filipino'],
@@ -58,13 +60,73 @@ export const profile = {
 
 export type SkillGroup = { group: string; items: string[] }
 
-/** Skills, grouped. TODO: adjust to what you'd be happy to be interviewed on. */
+/** Skills, grouped (from the CV's track record, plus what this site itself is built with). */
 export const skills: SkillGroup[] = [
-  { group: 'Backend & data', items: ['Relational database design and modelling', 'SQL', 'PostgreSQL', 'MongoDB', 'Node.js / Express', 'Data pipelines'] },
-  { group: 'Programming languages', items: ['Java', 'Kotlin', 'JavaScript', 'TypeScript', 'Rust', 'Python', 'SQL'] },
-  { group: 'Process', items: ['Agile / Scrum', 'Quality assurance and testing', 'Requirements analysis'] },
-  { group: 'Research & NLP', items: ['Rule-based NLP', 'Grapheme-to-phoneme conversion', 'Evaluation and error analysis', 'Speech and audio-visual datasets'] },
-  { group: 'Tools', items: ['Git and GitHub', 'React', 'Three.js', 'Blender (Python scripting)'] },
+  { group: 'Backend & data', items: ['Relational database design and modelling', 'SQL', 'PostgreSQL', 'MongoDB', 'Node.js / Express', 'Content management systems', 'Data pipelines'] },
+  { group: 'Cloud', items: ['AWS (Certified Cloud Practitioner)'] },
+  { group: 'Programming languages', items: ['Python', 'Java', 'Kotlin', 'C', 'C++', 'JavaScript', 'TypeScript', 'Rust', 'SQL', 'HTML', 'CSS'] },
+  { group: 'Frontend', items: ['React', 'Tailwind CSS', 'Three.js'] },
+  { group: 'Testing & process', items: ['Automated testing (JUnit 5, Playwright, GitHub Actions CI)', 'Agile / Scrum', 'Requirements analysis'] },
+  { group: 'Research & NLP', items: ['Rule-based NLP', 'spaCy and NLTK', 'Grapheme-to-phoneme conversion', 'Evaluation and error analysis', 'Speech and audio-visual datasets'] },
+  { group: 'Tools', items: ['Git and GitHub', 'Blender (Python scripting)'] },
+]
+
+export type Role = { org: string; orgNote?: string; role: string; dates: string; place: string; points: string[]; link?: Link }
+
+/** Jobs, org positions and academic service, newest first. */
+export const experience: Role[] = [
+  {
+    org: 'Archers Network',
+    orgNote: 'The official online television network of De La Salle University',
+    role: 'Senior Full-Stack Web Developer',
+    dates: 'Aug 2026 – present',
+    place: 'Manila',
+    points: ["Developed the website's content management system and connected the backend to the frontend.", 'Run orientations for incoming interns and assign their tasks.'],
+  },
+  {
+    org: 'AILRIC 2026 (AI in Language Research International Conference)',
+    orgNote: 'Co-organized by De La Salle University and the University of San Carlos',
+    role: 'Shared Task Chair',
+    dates: 'Aug 2026',
+    place: 'University of San Carlos, Cebu',
+    points: [
+      'Chaired the Philippine Language Similarity shared task, in which participants measured and clustered similarity between Philippine languages.',
+      'Ran peer review for 6 submissions from 18 authors (13 reviews in all), recruiting and coordinating 2 subreviewers; all 6 were accepted for poster presentation.',
+      'Also served on the Student Research Workshop committee.',
+    ],
+    link: { label: 'Conference site', url: 'https://sites.google.com/dlsu.edu.ph/ailric-2026/home' },
+  },
+  {
+    org: 'Archers Network',
+    orgNote: 'The official online television network of De La Salle University',
+    role: 'Website Manager · Co-Department Head for Website',
+    dates: '2025 – 2026',
+    place: 'Manila',
+    points: [
+      "Designed and implemented the backend logic and database of the organization's website.",
+      "Set up the website team's Scrum workflow and oversaw frontend and backend development.",
+      'Deployed the website on AWS.',
+    ],
+  },
+  {
+    org: 'DLSU Harlequin Theatre Guild',
+    orgNote: 'The premier theater organization of De La Salle University – Manila',
+    role: 'Public Relations Head',
+    dates: '2024 – 2026',
+    place: 'Manila',
+    points: [
+      "Strategized the guild's marketing plans and closed 30+ partnerships.",
+      'Led all four PR divisions (Internals, Externals, Sponsorships, Media Partnerships) and their team leaders for DLS2K24: Candelabra.',
+      'Handled documents such as memoranda of agreement and proposal letters.',
+    ],
+  },
+  {
+    org: 'DLSU ACM Student Chapter',
+    role: 'Associate, Publications Committee',
+    dates: '2024 – 2025',
+    place: 'Manila',
+    points: ["Designed creative publications for the organization's Annual Recruitment Week and CCS Week."],
+  },
 ]
 
 export type Education = { school: string; degree: string; dates: string; notes?: string[] }
@@ -72,9 +134,13 @@ export type Education = { school: string; degree: string; dates: string; notes?:
 export const education: Education[] = [
   {
     school: 'De La Salle University, Manila',
-    degree: 'BS Computer Science', // TODO: exact degree / specialization
-    dates: 'TODO: e.g. 2022 – 2026',
-    notes: ['Undergraduate thesis: Filipino-English audio-visual speech recognition dataset pipeline', 'Research with the MangoCats Research Group'],
+    degree: 'BS Computer Science, Major in Software Technology',
+    dates: '2023 – Aug 2027 (expected)',
+    notes: [
+      "First Honors Dean's List: AY 2025–2026 Term 3",
+      "Second Honors Dean's List: AY 2025–2026 Term 1; AY 2024–2025 Term 2",
+      'Undergraduate thesis: Corpus-Switch, a code-switched Filipino-English audio-visual speech dataset pipeline',
+    ],
   },
 ]
 
@@ -84,8 +150,8 @@ export const projects: Project[] = [
     title: 'TagaBaybay',
     tagline: 'Orthographic nativization of English loanwords into Filipino',
     year: '2026',
-    role: 'Co-author · MangoCats Research Group, DLSU',
-    status: 'Forthcoming at IEEE TENCON 2026 (Bali, Indonesia)',
+    role: 'Researcher & developer, co-author · MangoCats Research Group, DLSU',
+    status: 'Published at IEEE TENCON 2026 (Bali, Indonesia)',
     summary: [
       'When English words are borrowed into Filipino they get respelled: "computer" becomes "kompyuter", "schedule" becomes "iskedyul". TagaBaybay does this automatically with a rule-based rewrite cascade built from the official KWF orthography guidelines and phonological descriptions of Filipino — no parallel training corpus required.',
       'Each word is split into graphemes, checked against an English pronouncing dictionary, converted to sounds, and rewritten by priority-ordered, context-sensitive rules. Words outside the dictionary (like drug and brand names) go through a spelling-based cascade instead.',
@@ -95,8 +161,9 @@ export const projects: Project[] = [
       '5.14% character error rate in the paper (5-vowel), 4.05% under 3-vowel evaluation',
       'Later versions improved this to 3.34% / 2.63%',
       'Beats a regex baseline (20.38%) and a zero-shot LLM given the same rules (15.54%)',
+      'My part: the morphology module (spaCy- and NLTK-based morpheme segmentation with better suffix handling), morphology-aware phoneme-to-grapheme alignment in the G2P pipeline, and the validation scripts and tests for evaluation',
     ],
-    stack: ['Rust', 'Rule-based NLP', 'G2P (CMUdict)', 'Evaluation tooling'],
+    stack: ['Rust', 'Python', 'spaCy', 'NLTK', 'Rule-based NLP', 'G2P (CMUdict)'],
     links: [
       { label: 'GitHub repository', url: 'https://github.com/Mango-Cats/tagabaybay' },
       { label: 'Project website', url: 'https://mango-cats.github.io/tagabaybay-docs/web/' },
@@ -104,71 +171,99 @@ export const projects: Project[] = [
     app: 'tagabaybay',
   },
   {
+    id: 'avsr-pipeline',
+    title: 'Corpus-Switch',
+    tagline: 'Undergraduate thesis: an MLLM-assisted pipeline for building a code-switched Filipino-English audio-visual speech dataset',
+    year: '2026',
+    role: 'Researcher, co-author · thesis team of 4',
+    status: 'In progress',
+    summary: [
+      'Audio-visual speech recognition (AVSR) uses both the sound of speech and the movement of the lips. Datasets for it barely exist for Filipino, and even less for the Filipino-English code-switching people actually speak every day.',
+      'Corpus-Switch builds that dataset from online video with a pipeline assisted by multimodal LLMs: collection, audio-visual preprocessing, synchronization, pseudo-labelling, forced alignment and quality control. The proposal was presented at the AILRIC 2026 Student Research Workshop.',
+    ],
+    highlights: ['Proposal presented at the AILRIC 2026 Student Research Workshop, Cebu', 'Advised by Nathaniel Oco, De La Salle University'],
+    stack: ['Python', 'Multimodal LLMs', 'Forced alignment', 'Audio-visual preprocessing'],
+    links: [],
+  },
+  {
+    id: 'org-website',
+    title: 'Archers Network Website',
+    tagline: "The website of Archers Network, De La Salle University's official online TV network",
+    year: '2025',
+    role: 'Senior Full-Stack Web Developer · Website Manager',
+    status: 'Live, in development',
+    summary: [
+      "Archers Network is DLSU's student-run online television network. I've worked on its website since 2025: first designing the backend logic and database, then co-heading the website team, and now as senior full-stack developer.",
+      "I developed the site's content management system and connected the backend to the frontend, set up the team's Scrum workflow, and deployed the site on AWS. I also onboard the new intern developers.",
+    ],
+    highlights: [
+      'Backend logic and database design for the whole site',
+      'Content management system, connected end to end',
+      'Deployed on AWS',
+      "Set up the website team's Scrum workflow; run intern orientations",
+    ],
+    stack: ['Backend & database design', 'CMS', 'AWS', 'Scrum'],
+    links: [],
+  },
+  {
+    id: 'hakbang',
+    title: 'Hakbang',
+    tagline: 'A train-to-hire job matching platform concept, with a clickable prototype',
+    year: '2026',
+    role: 'Co-founder & CMO · course startup venture (CCINOV8)',
+    status: 'Concept & prototype',
+    summary: [
+      'Hakbang matches fresh graduates with verified employers who train them and then hire them. We wrote a full business plan for it as a startup course venture, and I built the clickable prototype.',
+      'The prototype covers the job seeker, employer and admin flows in Filipino and English. As CMO I also planned job seeker acquisition for the #UnangHakbang campaign: social media, campus events and referrals.',
+    ],
+    highlights: [
+      'Prototype built in React, TypeScript and Tailwind',
+      'Playwright end-to-end and accessibility tests',
+      'Bilingual: Filipino and English',
+    ],
+    stack: ['React', 'TypeScript', 'Tailwind CSS', 'Vite', 'Zustand', 'Playwright', 'axe-core'],
+    links: [
+      { label: 'Live prototype', url: 'https://jazjimenez.github.io/hakbang-demo/' },
+      { label: 'GitHub repository', url: 'https://github.com/jazjimenez/hakbang-demo' },
+    ],
+  },
+  {
     id: 'db-poultry',
     title: 'DB Poultry',
-    tagline: 'A database management system for a poultry farm in Tanauan City, Batangas',
+    tagline: 'A records system replacing a poultry farm’s logbooks for supplies, mortality and expenses',
     year: '2025',
-    role: 'QA & Analyst · team project, Scrum',
+    role: 'QA, developer, database designer & analyst · team of 9, Scrum',
     status: 'Completed for the client',
     summary: [
-      'DB Poultry is a poultry farm in Tanauan City, Batangas. Our team built them a desktop application for managing the farm’s records, backed by a PostgreSQL database.',
-      'We ran the project with Scrum, in sprints. As QA and analyst, I worked between the client’s needs and the team’s builds. (TODO: what you analysed and tested — e.g. requirements, test plans, bugs caught)',
+      'DB Poultry is a poultry farm in Tanauan City, Batangas. Our team built them a Java/Kotlin desktop application, backed by a PostgreSQL database, to replace their paper logbooks for supplies, flock mortality and expenses.',
+      'I gathered the client’s requirements and wrote them up as the Software Requirements Specification, designed and built the database, and built, tested and designed the user flows for supply tracking, flock mortality, mortality charts and expense reports. We worked in three-week Scrum sprints.',
     ],
     highlights: [
       'A real client: a working poultry farm in Batangas',
-      'Agile / Scrum team workflow',
-      'TODO: a concrete QA or analysis result you are proud of',
+      'PostgreSQL database for supplies, flock mortality and supply pricing',
+      'Automated testing with JUnit 5 and GitHub Actions CI on every push',
+      'Wrote the Software Requirements Specification from client interviews',
     ],
-    stack: ['Java', 'Kotlin', 'JavaFX', 'PostgreSQL'],
+    stack: ['Java', 'Kotlin', 'JavaFX', 'PostgreSQL', 'Gradle', 'JUnit 5', 'GitHub Actions'],
     links: [{ label: 'GitHub repository', url: 'https://github.com/DB-Poultry/DB-Poultry' }],
   },
   {
     id: 'onrecord',
     title: 'OnRecord',
-    tagline: 'A music database and forum site',
+    tagline: 'A music review site and forum',
     year: '2025',
-    role: 'Full-stack developer',
+    role: 'Full-stack developer · team of 5',
     summary: [
-      'A place to look music up and talk about it: a music database with a community forum on top.',
+      'A place to look music up and talk about it: a music database with star-rated reviews and a community forum on top.',
       'Built as a server-rendered web app on Node.js and Express, with a MongoDB database through Mongoose, Handlebars templates, and bcrypt-hashed passwords for user accounts.',
     ],
     highlights: [
-      'Full stack: database schema, server, and the pages people use',
-      'User accounts with hashed passwords (bcrypt)',
-      'TODO: the feature you built that you are proudest of',
+      'Built the home page, navigation and user profiles with favorites, followers and star-rated reviews',
+      'Per-user song likes, and search across user and admin pages',
+      'Session-based admin user management',
     ],
     stack: ['JavaScript', 'Node.js', 'Express', 'MongoDB', 'Mongoose', 'Handlebars', 'bcrypt'],
     links: [{ label: 'GitHub repository', url: 'https://github.com/jazjimenez/OnRecord' }],
-  },
-  {
-    id: 'avsr-pipeline',
-    title: 'Filipino-English AVSR Dataset Pipeline',
-    tagline: 'Undergraduate thesis — building audio-visual speech data for code-switched Filipino-English',
-    year: '2026', // TODO
-    role: 'Thesis author', // TODO
-    status: 'In progress', // TODO
-    summary: [
-      'Audio-visual speech recognition (AVSR) uses both the sound of speech and the movement of the lips. Datasets for it barely exist for Filipino, and even less for the Filipino-English code-switching people actually speak every day.',
-      'This thesis builds a pipeline that turns raw video into a clean, aligned audio-visual dataset. (TODO: describe the stages — sourcing, face/lip detection, transcription, alignment, filtering — and the size of the result.)',
-    ],
-    highlights: [
-      'TODO: dataset size (hours / clips / speakers)',
-      'TODO: the hardest engineering problem you solved',
-      'TODO: results or benchmark, if any',
-    ],
-    stack: ['Python', 'TODO'],
-    links: [],
-  },
-  {
-    id: 'org-website',
-    title: 'School Organization Website',
-    tagline: 'The official website for a DLSU student organization', // TODO: org name
-    year: 'TODO',
-    role: 'TODO: your role',
-    summary: ['TODO: what the site does, who uses it, and what you built (especially any backend or database parts).'],
-    highlights: ['TODO'],
-    stack: ['TODO'],
-    links: [], // TODO: { label: 'Live site', url: '...' }
   },
 ]
 
@@ -177,14 +272,32 @@ export const credentials: Credential[] = [
     title: 'Orthographic Nativization as Rule-Based Rewrite Cascades',
     issuer: 'IEEE Region 10 Conference (TENCON 2026)',
     date: '2026',
-    detail: 'Chua, Ganituen, Ching, Jimenez, Oco — forthcoming',
+    detail: 'Chua, Ganituen, Ching, Jimenez, Oco',
   },
   {
-    title: 'BS Computer Science', // TODO: exact degree / specialization
-    issuer: 'De La Salle University',
-    date: 'TODO',
+    title: 'AWS Certified Cloud Practitioner',
+    issuer: 'Amazon Web Services',
+    date: 'Aug 2026',
+    detail: 'Valid until Aug 2029',
+    url: 'https://www.credly.com/badges/c3d8bdf8-5fbc-4fcd-b59e-c568a3e43f67',
   },
-  { title: 'TODO: certification or award', issuer: 'TODO', date: 'TODO' },
+  {
+    title: 'AWS Academy Graduate: Cloud Foundations',
+    issuer: 'AWS Academy',
+    date: 'Aug 2026',
+    url: 'https://www.credly.com/badges/9670cb56-2d0a-4fba-b67e-104c3641369a',
+  },
+  {
+    title: "Dean's List: First Honors (AY 2025–2026 Term 3); Second Honors (AY 2025–2026 Term 1, AY 2024–2025 Term 2)",
+    issuer: 'De La Salle University',
+    date: '2025 – 2026',
+  },
+  {
+    title: 'BS Computer Science, Major in Software Technology',
+    issuer: 'De La Salle University',
+    date: 'Expected Aug 2027',
+  },
+  { title: 'Responsive Web Design Developer Certification', issuer: 'freeCodeCamp', date: '2022' },
 ]
 
 export type Paper = { title: string; venue: string; authors: string; status?: string; links: Link[] }
@@ -193,20 +306,20 @@ export type Paper = { title: string; venue: string; authors: string; status?: st
 export const papers: Paper[] = [
   {
     title: 'Orthographic Nativization as Rule-Based Rewrite Cascades',
-    venue: 'IEEE Region 10 Conference (TENCON 2026), Bali, Indonesia',
+    venue: 'IEEE Region 10 Conference (TENCON 2026), Bali, Indonesia, October 2026',
     authors: 'E. G. Chua, Z. R. Ganituen, J. E. Ching, J. J. Jimenez, N. Oco',
-    status: 'Forthcoming',
+    status: 'Published · to appear in IEEE Xplore',
     links: [
       { label: 'Project website', url: 'https://mango-cats.github.io/tagabaybay-docs/web/' },
       { label: 'Code on GitHub', url: 'https://github.com/Mango-Cats/tagabaybay' },
     ],
   },
   {
-    title: 'A Dataset Pipeline for Filipino-English Audio-Visual Speech Recognition', // TODO: exact thesis title
-    venue: 'Undergraduate thesis, De La Salle University', // TODO
-    authors: 'J. J. Jimenez et al.', // TODO
-    status: 'In progress', // TODO
-    links: [], // TODO: add a link once it's public
+    title: 'Corpus-Switch: Implementing an MLLM-Assisted Pipeline for the Construction of a Code-switched Audio-Visual Speech Dataset for Speech Recognition',
+    venue: 'AILRIC 2026 Student Research Workshop, Cebu, Philippines (undergraduate thesis proposal)',
+    authors: 'V. R. Balcita, M. K. Cu, S. K. Dimaunahan, J. J. Jimenez, N. Oco',
+    status: 'In progress',
+    links: [],
   },
 ]
 
