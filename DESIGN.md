@@ -8,6 +8,7 @@ Tokens live on `:root` in `site/src/index.css`. Pages use the names, never raw v
 
 | Surface | Where | Feel | Ground |
 |---|---|---|---|
+| **Loader** | While the room loads (any entry point) | The title card's print in miniature: white paper, the KWARTO masthead, one blue sparkle turning with a small outlined one twinkling beside it, "Setting up the room…" in navy, halftone dots fading in from the top-right and bottom-left corners. Hands straight over to the white title card | `#ffffff`; `--halftone` and navy `#16185e` only |
 | **Title card** | Welcome page | White paper printed in two tones, navy/blue and white. Left: the poster (KWARTO in outlined block letters, a framed portrait over outlined JAZTIN rows and sparkles, a round sticker on its top-right corner, *ni Jaztin* in script), then the headline, three tag chips, one line, one button. Right: the room on the same white (the canvas is see-through here), framed in the space beside the text, with halftone dot fields fading in from the top-right and bottom-right corners and a few twinkling sparkles. Name and Manila time in the bars. On phones the room sits on top, the poster and text below, and the chips, bottom dot field and one sparkle are dropped | `--night` (white inside `.welcome`); the bars are transparent and only move during the fly-in |
 | **Set** | Inside the room (HUD over the 3D room) | Out of the way: name card top left, Scenes and CV top right, shot list and one hint at the bottom | Transparent over the room, with a soft shade at top and bottom |
 | **Darkroom** | The computer's desktop | Warm, lit by a safelight; windows are paper | Tungsten and safelight gradient; windows `--paper` |
@@ -17,7 +18,7 @@ Tokens live on `:root` in `site/src/index.css`. Pages use the names, never raw v
 
 | Token | Value | Role |
 |---|---|---|
-| `--night` | `#0b0a09` | Film-stock black: HUD backings and the loader (white inside `.welcome`) |
+| `--night` | `#0b0a09` | Film-stock black: HUD backings (white inside `.welcome`) |
 | `--cream` | `#f4ead8` | Text and the primary button on night |
 | `--cream-2` / `--cream-3` | cream at 72% / 50% | Secondary and tertiary text on night (lede, links, meta, hints) |
 | `--halftone` | `#3034b8` | The halftone blue (from the GitHub profile header): everything printed on the title card (poster, sticker, dot fields, sparkles, tag chips, the main button) and the ink transition; the press kit's top strip, links and labels |
@@ -92,12 +93,13 @@ A 4px base: 4, 8, 12, 16, 24, 32, 44, 64. Odd values (6, 10, 14, 18, 22) exist i
 
 ## Motion
 
+- **Loader**: the big sparkle turns once every 2.4s on an ease-in-out (a turn, a rest), the small one twinkles on 1.8s. Nothing else moves. Both stop under reduced motion.
 - **Opening shot** (`FirstPersonRig.tsx`, first visit to the welcome page only): only the loader shows while the room loads; then the camera starts square on to the monitor (its psql screen filling the view), holds for 0.6s, and pulls back out of the room over 6s on a sine ease, landing exactly where the slow drift begins. The gaze lingers on the monitor a beat longer than the camera, and the room slides from centre frame to its place beside the text. The page fades in, the poster and text rise together and the bars slide in at about 5.3s, as it lands. Skipped for `#simple` and `#room` links, coming back from the room, and reduced motion. Scrolling away pauses it.
 - **Landing → CV**: the room shrinks into a rounded card (to 80%, lifted slightly, corners to 28px; most of it early in the scroll) and fades into the white paper, while printer's ink (`site/src/inkTransition.ts`, one canvas driven by the scroll): a dotted halftone edge of ink rises from the bottom of the screen (the rising page always under it) until the screen is solid blue, then keeps travelling up and leaves off the top, its trailing edge of shrinking dots revealing the CV and running into its blue strip. Scrolling up reverses it (in from the top, out at the bottom); nothing drawn at rest. The room's canvas measures its layout size, not its on-screen box, so the shrink never resizes or re-frames it.
 - **Title card ambient**: the sticker's rim lettering turns once every 28s; the sparkles shrink and turn on a 3.6s loop, out of step. Nothing else moves on the title card at rest except the room's drift.
 
 - Only `transform` and `opacity` animate. Hover 150ms; enter 200–300ms `cubic-bezier(0.16, 1, 0.3, 1)`; the title sequence and camera may take longer because they are the film.
-- **Reduced motion**: no opening shot, the camera cuts instead of flying, the landing drift, label bob, sticker spin and twinkle stop, and the scroll glide jumps. Nothing stays hidden.
+- **Reduced motion**: no opening shot, the loader's sparkles hold still, the camera cuts instead of flying, the landing drift, label bob, sticker spin and twinkle stop, and the scroll glide jumps. Nothing stays hidden.
 - No parallax on text, no carousels, and nothing fades in on scroll: every section of the press kit is there from the start. The only motion on the way down is the room shrinking away under the ink.
 
 ## Imagery and icons
@@ -106,6 +108,7 @@ A 4px base: 4, 8, 12, 16, 24, 32, 44, 64. Odd values (6, 10, 14, 18, 22) exist i
 - Real artwork only: TMDB posters for the top 4, real certificates, real project screenshots when added.
 - Desktop icons are the drawn set in `desktop/icons.tsx`; no emoji as icons in new UI (the few in Finder's sidebar are legacy).
 - The link preview (`site/public/og.jpg`) is rendered from the room (`blender/og/make_og.sh`).
+- **Favicon** (`site/public/favicon.svg`): a `--halftone` blue tile (12/64 radius) with a thin white inner border, the poster's four-point sparkle large in white, and a small white sparkle in the top-right corner. Two tones only; it holds up at 16px.
 
 ## Voice
 
