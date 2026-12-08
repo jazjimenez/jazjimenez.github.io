@@ -493,7 +493,7 @@ export function FilmsApp() {
   return (
     <div className="doc">
       <h2 className="doc__title">Films &amp; music</h2>
-      <h3>My top 4 on Letterboxd</h3>
+      <h3>My top 4 films</h3>
       <div className="films">
         {letterboxd.favorites.map((film) => (
           <a key={film.url} className="films__item" href={film.url} target="_blank" rel="noreferrer">
@@ -506,11 +506,6 @@ export function FilmsApp() {
             </span>
           </a>
         ))}
-      </div>
-      <div className="doc__actions">
-        <a className="btn btn--primary" href={letterboxd.profile} target="_blank" rel="noreferrer">
-          Follow me on Letterboxd ↗
-        </a>
       </div>
       <p className="muted">{f.note}</p>
       <p className="muted films__credit">{TMDB_CREDIT}</p>

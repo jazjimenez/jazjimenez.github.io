@@ -333,9 +333,7 @@ export type Film = {
 }
 
 export const letterboxd = {
-  profile: 'https://letterboxd.com/jazu_/',
-  handle: 'jazu_',
-  /** Favourite films, in the order shown on the Letterboxd profile. Poster colours are my own designs. */
+  /** Favourite films (film pages on Letterboxd, not my profile). Poster colours are my own designs. */
   favorites: [
     { title: 'The Holdovers', year: 2023, url: 'https://letterboxd.com/film/the-holdovers/', posterUrl: 'https://image.tmdb.org/t/p/w500/VHSzNBTwxV8vh7wylo7O9CLdac.jpg', poster: { top: '#7a1f24', bottom: '#2a0b0e', accent: '#f1e6d0' } },
     { title: 'Dead Poets Society', year: 1989, url: 'https://letterboxd.com/film/dead-poets-society/', posterUrl: 'https://image.tmdb.org/t/p/w500/erzbMlcNHOdx24AXOcn2ZKA7R1q.jpg', poster: { top: '#2f4a33', bottom: '#0f1a12', accent: '#e8d9a8' } },
@@ -375,7 +373,7 @@ export const corkboard = {
 export const roomExtras = {
   films: {
     title: 'My top 4 films',
-    lines: ['The four favourites on my Letterboxd — the posters on the wall.'],
+    lines: ['My four favourite films — the posters on the wall.'],
     note: 'A Letterboxd-style app of my own is in the works — it will live in the dock.',
   },
   music: {

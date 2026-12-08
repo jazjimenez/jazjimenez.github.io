@@ -252,10 +252,6 @@ export default function Plain({ onEnterRoom, webgl }: { onEnterRoom: () => void;
               <cite>{f.title}</cite> ({f.year})
             </span>
           ))}
-          . I log what I watch on{' '}
-          <a href={letterboxd.profile} target="_blank" rel="noreferrer">
-            Letterboxd
-          </a>
           .
         </p>
       </section>

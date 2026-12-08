@@ -598,11 +598,6 @@ export default function App() {
                   ))}
                 </ol>
               )}
-              {extra === 'films' && (
-                <a className="btn btn--primary" href={letterboxd.profile} target="_blank" rel="noreferrer">
-                  My Letterboxd ↗
-                </a>
-              )}
               {extra === 'films' && <p className="extra__credit">{TMDB_CREDIT}</p>}
               {extra === 'jeepney' && (
                 <button className="btn btn--primary" onClick={() => goToLaptop()}>

@@ -41,7 +41,7 @@ try {
     knowsAbout: [...new Set(skills.flatMap((g) => pubList(g.items)).concat(profile.interests.slice(0, 5)))],
     knowsLanguage: profile.spokenLanguages,
     ...(pub(profile.lookingFor) && { seeks: { '@type': 'Demand', description: pub(profile.lookingFor) } }),
-    sameAs: [...links.map((l) => l.url), letterboxd.profile],
+    sameAs: links.map((l) => l.url),
   }
   const pubs = papers
     .filter((p) => pub(p.title) && pub(p.status) !== 'In progress')
@@ -128,7 +128,7 @@ try {
   for (const x of creds) md.push(`- ${pub(x.title)}, ${[pub(x.issuer), pub(x.date)].filter(Boolean).join(', ')}${x.url ? ` (${x.url})` : ''}`)
   md.push('', '## About', '')
   for (const s of pubList(profile.about)) md.push(s, '')
-  md.push(`Favourite films: ${letterboxd.favorites.map((f) => `${f.title} (${f.year})`).join(', ')}. Letterboxd: ${letterboxd.profile}`, '')
+  md.push(`Favourite films: ${letterboxd.favorites.map((f) => `${f.title} (${f.year})`).join(', ')}.`, '')
   const markdown = md.join('\n')
   writeFileSync(resolve(dist, 'profile.md'), markdown)
   writeFileSync(
