@@ -502,11 +502,11 @@ export default function App() {
           </div>
           <footer className="cine-bar cine-bar--bottom">
             <button className="welcome__more" onClick={scrollToSimple}>
-              Simple version <span aria-hidden>↓</span>
+              CV <span aria-hidden>↓</span>
             </button>
           </footer>
         </section>
-        <section id="simple" className="simple-section" aria-label="Simple version">
+        <section id="simple" className="simple-section" aria-label="CV">
           <Plain
             webgl
             onEnterRoom={() => {
@@ -542,7 +542,7 @@ export default function App() {
                   setView('landing')
                 }}
               >
-                Simple version
+                CV
               </button>
             </div>
           </header>

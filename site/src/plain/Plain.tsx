@@ -25,7 +25,7 @@ export default function Plain({ onEnterRoom, webgl }: { onEnterRoom: () => void;
         <div className="sv-top">
           <span>
             <i lang="tl">Kwarto ni Jaztin</i>
-            <span className="sv-top__sub"> · simple version</span>
+            <span className="sv-top__sub"> · CV</span>
           </span>
           {webgl && (
             <button className="sv-room" onClick={onEnterRoom}>

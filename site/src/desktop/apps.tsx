@@ -206,7 +206,7 @@ export function ResumeApp() {
       <div className="doc doc--center">
         <AppIcon kind="pdf" size={72} />
         <h3>Resume coming soon</h3>
-        <p className="muted">In the meantime, the simple version of this site has everything a resume would.</p>
+        <p className="muted">In the meantime, the CV page of this site has everything a resume would.</p>
       </div>
     )
   return (
