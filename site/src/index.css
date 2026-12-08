@@ -214,6 +214,57 @@ code,
 .stage {
   position: absolute;
   inset: 0;
+  transform-origin: 50% 40%; /* scrolling to the simple version shrinks the room toward here */
+  will-change: transform;
+}
+
+/* Opening reveal: the room opens out from a small window to the full screen, then the title card
+   comes in. While the room loads, only the loader shows. */
+.app--reveal-wait .welcome {
+  visibility: hidden;
+}
+.app--reveal-play .stage {
+  /* the window opens on the room itself: right of the title on wide screens, above it on phones */
+  --reveal-from: inset(40% 14% 24% 52% round 14px);
+  --reveal-origin: 68% 58%;
+  animation: hero-expand 1.6s cubic-bezier(0.76, 0, 0.18, 1) backwards;
+}
+.app--reveal-play .welcome {
+  animation: fade-in 1s ease-out 0.9s backwards;
+}
+.app--reveal-play .welcome__card {
+  animation: rise 1s cubic-bezier(0.2, 0.7, 0.2, 1) 1.1s backwards;
+}
+.app--reveal-play .cine-bar--top {
+  animation: bar-in-top 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 1s backwards;
+}
+.app--reveal-play .cine-bar--bottom {
+  animation: bar-in-bottom 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 1s backwards;
+}
+@keyframes hero-expand {
+  from,
+  30% {
+    clip-path: var(--reveal-from);
+    transform-origin: var(--reveal-origin);
+    transform: scale(1.12);
+  }
+  to {
+    clip-path: inset(0 round 0);
+    transform-origin: var(--reveal-origin);
+    transform: none;
+  }
+}
+@keyframes bar-in-top {
+  from {
+    translate: 0 -100%;
+    opacity: 0;
+  }
+}
+@keyframes bar-in-bottom {
+  from {
+    translate: 0 100%;
+    opacity: 0;
+  }
 }
 
 /* loading: a film countdown leader */
@@ -739,6 +790,10 @@ code,
 
 /* phones, and any tall screen (portrait tablets): room on top, text below */
 @media (max-width: 720px), (max-aspect-ratio: 4/5) {
+  .app--reveal-play .stage {
+    --reveal-from: inset(16% 18% 52% 18% round 14px);
+    --reveal-origin: 50% 32%;
+  }
   .welcome {
     justify-content: flex-end;
     padding-bottom: calc(var(--bar-h) + 28px);

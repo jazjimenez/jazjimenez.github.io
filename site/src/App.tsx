@@ -175,8 +175,14 @@ function applyLandingProgress(app: HTMLElement, p: number) {
     if (opacity !== null) el.style.opacity = String(Math.max(0, Math.min(1, opacity)))
   }
   const vh = app.clientHeight / 100
-  // the room stays put and simply dims behind the rising sheet
-  set(q('.landing-dim'), null, 0.95 * p)
+  // the room shrinks back into a rounded frame (the hero shrinking away) and dims behind the rising sheet
+  const stage = q('.stage')
+  if (stage) {
+    const e = 1 - (1 - p) ** 2 // ease out: most of the shrink happens early in the scroll
+    stage.style.transform = p > 0 ? `translate3d(0, ${(-6 * vh * e).toFixed(1)}px, 0) scale(${(1 - 0.2 * e).toFixed(4)})` : ''
+    stage.style.clipPath = p > 0 ? `inset(0 round ${(28 * e).toFixed(1)}px)` : ''
+  }
+  set(q('.landing-dim'), null, 0.6 * p)
   // the title card shoots up, shrinks and fades; the letterbox bars pull away
   set(q('.welcome__card'), `translate3d(0, ${(-28 * vh * p).toFixed(1)}px, 0) scale(${(1 - 0.16 * p).toFixed(4)})`, 1 - 2 * p)
   set(q('.cine-bar--top'), `translate3d(0, ${(-100 * Math.min(1, 2 * p)).toFixed(1)}%, 0)`, null)
@@ -241,6 +247,22 @@ export default function App() {
   const scroller = useRef<HTMLDivElement>(null)
   const [wantSimple, setWantSimple] = useState(() => location.hash === '#simple')
   const appRef = useRef<HTMLDivElement>(null)
+  // Opening reveal: once the room has loaded, it expands from a small window to the full screen,
+  // then the title card comes in. Only on a plain visit to the welcome screen.
+  const [reveal, setReveal] = useState<'wait' | 'play' | 'done'>(() =>
+    view === 'landing' && location.hash !== '#simple' && !reducedMotion() ? 'wait' : 'done',
+  )
+  useEffect(() => {
+    if (reveal !== 'wait') return
+    if (roomReady) return setReveal('play')
+    const id = setTimeout(() => setReveal('play'), 8000) // slow load: show the title card anyway
+    return () => clearTimeout(id)
+  }, [reveal, roomReady])
+  // The 'play' class stays on while the welcome screen is up (taking it off would restart its fade-in);
+  // once you leave, it goes, so coming back later doesn't replay the reveal.
+  useEffect(() => {
+    if (view !== 'landing') setReveal('done')
+  }, [view])
   useLandingSnap(scroller, view === 'landing')
   const scrollToSimple = () => {
     const el = scroller.current
@@ -356,7 +378,7 @@ export default function App() {
   const card = extra ? roomExtras[extra] : null
 
   return (
-    <div className={`app${night ? ' app--night' : ''}`} ref={appRef}>
+    <div className={`app${night ? ' app--night' : ''}${reveal === 'done' ? '' : ` app--reveal-${reveal}`}`} ref={appRef}>
       <div className="stage">
         <Suspense
           fallback={
