@@ -626,6 +626,7 @@ code,
   --focus: #3034b8;
   color: var(--cream);
   pointer-events: none;
+  isolation: isolate; /* the halftone corners sit behind the text, inside the page */
   animation: fade-in 1.2s ease-out;
 }
 .welcome > * {
@@ -814,6 +815,145 @@ code,
   -webkit-text-stroke: 0.6cqw #ffffff;
   paint-order: stroke fill;
 }
+/* the sticker on the poster's top-right corner: a blue disc, white lettering turning slowly round the rim */
+.poster {
+  position: relative;
+}
+.poster__badge {
+  position: absolute;
+  top: 9cqw;
+  right: -9cqw;
+  width: 34cqw;
+  rotate: 12deg;
+  overflow: visible;
+}
+.poster__badge-disc {
+  fill: var(--halftone);
+}
+.poster__badge-ring {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2;
+}
+.poster__badge-spin {
+  transform-origin: 100px 100px;
+  animation: badge-spin 28s linear infinite;
+}
+.poster__badge-text {
+  font: 400 17px 'Rubik Mono One', var(--font);
+  text-transform: uppercase;
+  fill: #ffffff;
+}
+.poster__badge-star {
+  fill: #ffffff;
+}
+@keyframes badge-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* halftone dot fields in two corners of the page, fading out toward the middle */
+.halftone {
+  position: absolute;
+  width: min(46vmin, 420px);
+  aspect-ratio: 1;
+  background: radial-gradient(circle, var(--halftone) 34%, transparent 36%) 0 0 / 14px 14px;
+  pointer-events: none;
+  z-index: -1;
+}
+.welcome > .halftone,
+.welcome > .twinkle {
+  pointer-events: none;
+}
+.halftone--a {
+  right: 0;
+  bottom: 0;
+  width: min(38vmin, 340px);
+  -webkit-mask: radial-gradient(circle at 100% 100%, #000 0, transparent 68%);
+  mask: radial-gradient(circle at 100% 100%, #000 0, transparent 68%);
+}
+.halftone--b {
+  right: 0;
+  top: var(--bar-h); /* below the clock */
+  -webkit-mask: radial-gradient(circle at 100% 0, #000 0, transparent 62%);
+  mask: radial-gradient(circle at 100% 0, #000 0, transparent 62%);
+  opacity: 0.8;
+}
+/* phones: the text fills the bottom, so only the top field stays */
+/* phones: the text column is narrow and sits low, so keep only the top field and sparkles there */
+@media (max-width: 720px), (max-aspect-ratio: 4/5) {
+  .welcome .halftone--a,
+  .welcome .twinkle--c,
+  .welcome .tags {
+    display: none;
+  }
+}
+
+/* outlined sparkles in the room's space, twinkling out of step */
+.twinkle {
+  position: absolute;
+  fill: #ffffff;
+  stroke: var(--halftone);
+  stroke-width: 4;
+  pointer-events: none;
+  animation: twinkle 3.6s ease-in-out infinite;
+}
+.twinkle--a {
+  right: 9%;
+  top: 22%;
+  width: 34px;
+}
+.twinkle--b {
+  right: 33%;
+  top: 14%;
+  width: 18px;
+  fill: var(--halftone);
+  stroke: none;
+  animation-delay: -1.2s;
+}
+.twinkle--c {
+  right: 6%;
+  bottom: 20%;
+  width: 24px;
+  animation-delay: -2.4s;
+}
+@keyframes twinkle {
+  0%,
+  100% {
+    scale: 1;
+    rotate: 0deg;
+  }
+  50% {
+    scale: 0.72;
+    rotate: 45deg;
+  }
+}
+
+/* three tags under the headline: one solid, two outlined (the two-tone print) */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+.tag {
+  padding: 4px 11px;
+  border: 1.5px solid var(--halftone);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--halftone);
+  font: 600 12px/1.3 var(--font);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.tag--solid {
+  background: var(--halftone);
+  color: #ffffff;
+}
+
 @media (min-width: 1600px) and (min-aspect-ratio: 4/3) {
   .welcome__card {
     flex-direction: row;

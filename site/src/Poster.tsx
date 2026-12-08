@@ -5,10 +5,31 @@
  */
 const SPARKLE = 'M50 0C54 34 66 46 100 50C66 54 54 66 50 100C46 66 34 54 0 50C34 46 46 34 50 0Z'
 
-function Sparkle({ className }: { className: string }) {
+export function Sparkle({ className, base = 'poster__spark' }: { className: string; base?: string }) {
   return (
-    <svg className={`poster__spark ${className}`} viewBox="0 0 100 100" aria-hidden focusable="false">
+    <svg className={`${base} ${className}`} viewBox="0 0 100 100" aria-hidden focusable="false">
       <path d={SPARKLE} />
+    </svg>
+  )
+}
+
+/** A round sticker slapped on the poster's corner: lettering around the rim, a sparkle in the middle. */
+function Badge() {
+  return (
+    <svg className="poster__badge" viewBox="0 0 200 200" aria-hidden focusable="false">
+      <defs>
+        <path id="badge-rim" d="M100 100m-74 0a74 74 0 1 1 148 0a74 74 0 1 1 -148 0" />
+      </defs>
+      <circle cx="100" cy="100" r="98" className="poster__badge-disc" />
+      <circle cx="100" cy="100" r="90" className="poster__badge-ring" />
+      <g className="poster__badge-spin">
+        <text className="poster__badge-text">
+          <textPath href="#badge-rim" textLength="462">
+            Backend · Databases · Filipino NLP ·
+          </textPath>
+        </text>
+      </g>
+      <path d={SPARKLE} transform="translate(68 68) scale(.64)" className="poster__badge-star" />
     </svg>
   )
 }
@@ -31,6 +52,7 @@ export default function Poster() {
         <Sparkle className="poster__spark--c" />
         <Sparkle className="poster__spark--d" />
       </div>
+      <Badge />
       <div className="poster__script">ni Jaztin</div>
     </div>
   )

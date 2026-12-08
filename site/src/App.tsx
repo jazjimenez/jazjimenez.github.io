@@ -7,7 +7,7 @@ import { Commentary, SCENES, ScenesSlate, useGuide, WrapCredits } from './guide'
 import { landingMotion, setLandingPaused, setLandingTextRight } from './room/landingMotion'
 import { isManilaNight, useManilaClock, useManilaWeather } from './hooks/useManila'
 import Plain from './plain/Plain'
-import Poster from './Poster'
+import Poster, { Sparkle } from './Poster'
 import { drawInk } from './inkTransition'
 import type { RoomExtraKey } from './room/Room'
 import type { FocusId, ScreenId } from './room/screenPortal'
@@ -465,6 +465,11 @@ export default function App() {
       {(view === 'landing' || view === 'arriving') && (
         <div className={`landing-scroll${view === 'arriving' ? ' landing--leaving' : ''}`} ref={scroller} onScroll={onLandingScroll}>
         <section className="welcome" aria-label="Welcome">
+          <div className="halftone halftone--a" aria-hidden />
+          <div className="halftone halftone--b" aria-hidden />
+          <Sparkle base="twinkle" className="twinkle--a" />
+          <Sparkle base="twinkle" className="twinkle--b" />
+          <Sparkle base="twinkle" className="twinkle--c" />
           <header className="cine-bar cine-bar--top">
             <span className="cine-bar__name">{profile.name.replace(/ Jacob /, ' ')}</span>
             <span className="cine-bar__place">
@@ -475,6 +480,11 @@ export default function App() {
             <Poster />
             <div className="welcome__text">
             <h1 className="welcome__h1">Jaztin Jimenez, backend developer in Manila</h1>
+            <ul className="tags" aria-label="Focus">
+              <li className="tag tag--solid">Backend</li>
+              <li className="tag">Databases</li>
+              <li className="tag">Filipino NLP</li>
+            </ul>
             <p className="welcome__lede">
               <i lang="tl">Kwarto</i> is Tagalog for room. This one&rsquo;s mine: walk in to see my databases, my backends and my research on language tech for Filipino.
             </p>
