@@ -224,22 +224,22 @@ code,
 }
 
 /* Opening shot: the camera starts square on to the monitor and pulls slowly back out of the room
-   (FirstPersonRig, about 4 s), and the title card comes in as it lands. While the room loads, only
+   (FirstPersonRig, about 6.5 s), and the title card comes in as it lands. While the room loads, only
    the loader shows. */
 .app--reveal-wait .welcome {
   visibility: hidden;
 }
 .app--reveal-play .welcome {
-  animation: fade-in 1.1s ease-out 2.9s backwards;
+  animation: fade-in 1.1s ease-out 5.3s backwards;
 }
 .app--reveal-play .welcome__card {
-  animation: rise 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) 3.1s backwards;
+  animation: rise 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) 5.5s backwards;
 }
 .app--reveal-play .cine-bar--top {
-  animation: bar-in-top 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 3s backwards;
+  animation: bar-in-top 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 5.4s backwards;
 }
 .app--reveal-play .cine-bar--bottom {
-  animation: bar-in-bottom 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 3s backwards;
+  animation: bar-in-bottom 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 5.4s backwards;
 }
 @keyframes bar-in-top {
   from {

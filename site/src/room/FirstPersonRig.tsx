@@ -28,7 +28,7 @@ export type IntroMode = 'landing' | 'arriving' | 'done'
 const ARRIVE_SECONDS = 2.6
 // Opening shot: hold on the monitor, then one long, slow pull back out of the room to the welcome view.
 const OPEN_HOLD = 0.6
-const OPEN_SECONDS = 3.4
+const OPEN_SECONDS = 6
 // Third-person view from outside the room (front-right, above), looking into the cutaway.
 const LANDING_TARGET = new THREE.Vector3(-0.4, 0.9, -0.7)
 const LANDING_OFFSET = new THREE.Vector3(6.2, 4.4, 6.6)
@@ -366,8 +366,8 @@ export default function FirstPersonRig({
         }
         o.t = Math.min(1, o.t + dt / (OPEN_HOLD + OPEN_SECONDS))
         const s = Math.max(0, (o.t * (OPEN_HOLD + OPEN_SECONDS) - OPEN_HOLD) / OPEN_SECONDS)
-        // a slow start off the screen and a long, soft landing
-        const e = s < 0.5 ? 4 * s * s * s : 1 - Math.pow(-2 * s + 2, 3) / 2
+        // a gentle sine ease: slow off the screen, an even glide through the room, a long soft landing
+        const e = (1 - Math.cos(Math.PI * s)) / 2
         // the gaze stays on the monitor a little longer than the camera does, then swings to the room
         const g = easeInOutCubic(Math.min(1, Math.max(0, (s - 0.08) / 0.92)))
         camera.position.lerpVectors(o.fromPos, tmp.look, e)
