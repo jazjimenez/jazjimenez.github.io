@@ -411,8 +411,15 @@ export default function App() {
         <Suspense
           fallback={
             <div className="loading" role="status">
+              {/* the title card's print, while the room loads: KWARTO, a turning sparkle, halftone corners */}
+              <div className="halftone halftone--b loading__dots" aria-hidden />
+              <div className="halftone loading__dots loading__dots--bl" aria-hidden />
+              <div className="loading__mark welcome__title" aria-hidden>
+                <span data-t="Kwarto">Kwarto</span>
+              </div>
               <div className="leader" aria-hidden>
-                <span className="leader__sweep" />
+                <Sparkle base="leader__star" className="leader__star--big" />
+                <Sparkle base="leader__star" className="leader__star--small" />
               </div>
               <span className="loading__text">Setting up the room…</span>
             </div>

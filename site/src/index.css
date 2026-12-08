@@ -255,28 +255,62 @@ code,
 }
 
 /* loading: a film countdown leader */
+/* loading: the title card's print (white paper, halftone blue) while the room loads */
 .loading {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: grid;
   place-items: center;
   align-content: center;
-  gap: 18px;
+  gap: 22px;
   height: 100%;
-  background: var(--night);
-  color: var(--cream);
+  background: #ffffff;
+  color: #16185e;
 }
+.loading .halftone {
+  z-index: -1;
+}
+.loading__dots--bl {
+  left: 0;
+  bottom: 0;
+  -webkit-mask: radial-gradient(circle at 0 100%, #000 0, transparent 66%);
+  mask: radial-gradient(circle at 0 100%, #000 0, transparent 66%);
+}
+.loading .halftone--b {
+  top: 0;
+}
+/* the poster's masthead, at a fixed size (its letters are sized in container units) */
+.loading__mark {
+  container-type: inline-size;
+  width: min(260px, 64vw);
+  text-align: center;
+}
+.loading__mark span {
+  font-size: 13.6cqw;
+}
+/* one sparkle turning, a small outlined one twinkling beside it: the only things that move */
 .leader {
   position: relative;
-  width: 28px;
-  height: 28px;
+  width: 40px;
+  height: 40px;
 }
-/* one thin arc turning: the only thing that moves while the room loads */
-.leader__sweep {
+.leader__star {
   position: absolute;
+}
+.leader__star--big {
   inset: 0;
-  border-radius: 50%;
-  border: 1.5px solid rgba(244, 234, 216, 0.15);
-  border-top-color: var(--cream-2);
-  animation: sweep 0.9s linear infinite;
+  fill: var(--halftone);
+  animation: sweep 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+.leader__star--small {
+  right: -16px;
+  top: -10px;
+  width: 16px;
+  fill: #ffffff;
+  stroke: var(--halftone);
+  stroke-width: 7;
+  animation: twinkle 1.8s ease-in-out infinite;
 }
 @keyframes sweep {
   to {
@@ -284,8 +318,8 @@ code,
   }
 }
 .loading__text {
-  font: 400 13px var(--font);
-  color: var(--cream-2);
+  font: 500 13px var(--font);
+  color: rgba(22, 24, 94, 0.74);
 }
 
 .tc {
@@ -1049,7 +1083,7 @@ code,
   .welcome__card {
     transform: none !important;
   }
-  .leader__sweep {
+  .leader__star {
     animation: none;
   }
   /* everything else comes to rest at once (end states kept, so nothing stays hidden) */
