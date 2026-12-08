@@ -4,7 +4,7 @@ import { letterboxd, papers, profile, roomExtras, TMDB_CREDIT } from './data/con
 import { pub, pubList } from './data/publish'
 import Desktop, { type AppId } from './desktop/Desktop'
 import { Commentary, SCENES, ScenesSlate, useGuide, WrapCredits } from './guide'
-import { setLandingPaused } from './room/landingMotion'
+import { setLandingPaused, setLandingTextRight } from './room/landingMotion'
 import { isManilaNight, useManilaClock, useManilaWeather } from './hooks/useManila'
 import Plain from './plain/Plain'
 import Poster from './Poster'
@@ -193,6 +193,28 @@ function applyLandingProgress(app: HTMLElement, p: number) {
   q('.simple-section')?.style.setProperty('--wave', Math.min(1, p * 5).toFixed(3))
 }
 
+/**
+ * Tell the camera where the welcome page's poster and text end, so the room is framed in the space
+ * beside them. Layout boxes only (offsetLeft/offsetWidth), so the scroll transforms don't move it.
+ */
+function useLandingTextEdge(active: boolean) {
+  useEffect(() => {
+    if (!active) return
+    const card = document.querySelector<HTMLElement>('.welcome__card')
+    if (!card) return
+    const measure = () => setLandingTextRight(card.offsetLeft + card.offsetWidth + 32)
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(card)
+    window.addEventListener('resize', measure)
+    return () => {
+      ro.disconnect()
+      window.removeEventListener('resize', measure)
+      setLandingTextRight(0)
+    }
+  }, [active])
+}
+
 /** The three places you can look from the chair, named like a shot list. */
 const SHOTS = ['Window', 'Desk', 'Shelf'] as const
 
@@ -264,6 +286,7 @@ export default function App() {
     if (view !== 'landing') setReveal('done')
   }, [view])
   useLandingSnap(scroller, view === 'landing')
+  useLandingTextEdge(view === 'landing' || view === 'arriving')
   const scrollToSimple = () => {
     const el = scroller.current
     const target = document.getElementById('simple')

@@ -113,11 +113,19 @@ export default function FirstPersonRig({
     invalidate()
   }, [camera, size.width, size.height, invalidate])
 
-  // Landing pose: farther back on narrow screens so the whole room fits.
-  const landingPos = useMemo(() => {
-    const k = size.width / size.height < 1 ? 1.4 : 1
-    return LANDING_TARGET.clone().addScaledVector(LANDING_OFFSET, k)
-  }, [size.width, size.height])
+  // Landing pose: back far enough that the whole room fits the space beside the welcome text
+  // (on wide screens) or above it (on narrow ones). The room spans about 0.95 of the view height at k = 1.
+  const landingPos = useRef(new THREE.Vector3())
+  const landingPose = () => {
+    const w = size.width
+    const h = size.height
+    let k = 1.4
+    if (w / h >= 1) {
+      const free = w - (w / h > 1.1 && landingMotion.textRight > 0 ? landingMotion.textRight : w * 0.34)
+      k = Math.min(1.9, Math.max(1.08, (0.95 * h) / (0.84 * free)))
+    }
+    return landingPos.current.copy(LANDING_TARGET).addScaledVector(LANDING_OFFSET, k)
+  }
 
   useEffect(() => {
     if (intro === 'arriving') {
@@ -281,7 +289,9 @@ export default function FirstPersonRig({
     const w = size.width
     const h = size.height
     // wide: room to the right of the text · portrait: room above the text (which sits at the bottom)
-    const sx = w / h > 1.1 ? -w * amount * LANDING_SHIFT : 0
+    // centre the room in the free space right of the text (its centre is textRight / 2 right of the middle)
+    const shift = landingMotion.textRight > 0 ? landingMotion.textRight / 2 : w * LANDING_SHIFT
+    const sx = w / h > 1.1 ? -amount * shift : 0
     const sy = w / h < 0.9 ? h * amount * 0.2 : 0
     if (Math.abs(sx) + Math.abs(sy) > 0.5) cam.setViewOffset(w, h, sx, sy, w, h)
     else if (cam.view?.enabled) cam.clearViewOffset()
@@ -336,7 +346,7 @@ export default function FirstPersonRig({
       // own clock (dt is clamped), so pausing the room while you scroll doesn't make the drift jump
       const t = calm ? 0 : (landingTime.current += dt)
       const drift = Math.sin(t * 0.18) * 0.35
-      tmp.look.copy(landingPos).sub(LANDING_TARGET).applyAxisAngle(camera.up, drift).add(LANDING_TARGET)
+      tmp.look.copy(landingPose()).sub(LANDING_TARGET).applyAxisAngle(camera.up, drift).add(LANDING_TARGET)
       tmp.look.y += Math.sin(t * 0.23) * 0.15
       camera.position.copy(tmp.look)
       camera.lookAt(LANDING_TARGET)

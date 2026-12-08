@@ -685,6 +685,7 @@ code,
   flex-direction: column;
   align-items: flex-start;
   gap: 24px;
+  width: fit-content; /* its right edge is where the room's space begins */
   transform-origin: 0 50%;
   will-change: transform, opacity;
 }
@@ -823,6 +824,22 @@ code,
   -webkit-text-stroke: 0.6cqw #ffffff;
   paint-order: stroke fill;
 }
+@media (min-width: 1600px) and (min-aspect-ratio: 4/3) {
+  .welcome__card {
+    flex-direction: row;
+    align-items: center;
+    gap: 56px;
+  }
+  .poster {
+    width: min(380px, calc((100vh - 2 * var(--bar-h) - 48px) / 1.62));
+  }
+  .welcome__text {
+    max-width: 380px;
+  }
+  .welcome__h1 {
+    font-size: 30px;
+  }
+}
 
 .welcome__lede {
   margin: 28px 0 32px;
@@ -943,7 +960,16 @@ code,
     gap: 18px;
   }
   .poster {
-    width: min(42vw, 220px);
+    width: min(40vw, 200px);
+  }
+  .welcome__h1 {
+    margin-bottom: 8px;
+    font-size: 18px;
+  }
+  .welcome__text .welcome__lede {
+    margin-bottom: 16px;
+    font-size: 14px;
+    line-height: 1.5;
   }
 
   .welcome__lede {
