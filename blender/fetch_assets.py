@@ -16,7 +16,7 @@ UA = {'User-Agent': 'kwarto-bake/1.0'}
 # Kept sparse on purpose: a plant in each empty corner, a nightstand by the bed, a real projector.
 MODELS = [
     'potted_plant_02',            # leafy plant in a clay pot, the back-left corner
-    'pachira_aquatica_01',        # money tree, the front corner by the door
+    'pachira_aquatica_01',        # money tree, the game corner (front right)
     'potted_plant_04',            # small succulent, on the record cabinet
     'painted_wooden_nightstand',  # by the bed's head
     'alarm_clock_01',             # on the nightstand

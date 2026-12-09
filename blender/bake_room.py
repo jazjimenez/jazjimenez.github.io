@@ -237,6 +237,8 @@ def setup_day():
     emission('emit_neon', (1, 0.8, 0.3), 0)
     emission('emit_fairy', (1, 0.7, 0.35), 0)
     emission('emit_bedglow', (1, 0.78, 0.5), 0)
+    emission('emit_readlamp', (1, 0.8, 0.55), 0)
+    emission('emit_arclamp', (1, 0.8, 0.55), 0)
 
 def screen_lights(power):
     """The monitor and the MacBook screens glow a cool white onto the keyboard, desk and your face."""
@@ -287,6 +289,8 @@ def setup_night(cozy=False):
         emission('emit_neon', (1, 0.8, 0.3), 0)
         emission('emit_fairy', (1, 0.7, 0.35), 0)
         emission('emit_bedglow', (1, 0.78, 0.5), 0)
+        emission('emit_readlamp', (1, 0.8, 0.55), 0)
+        emission('emit_arclamp', (1, 0.8, 0.55), 0)
         return
     # no ceiling light: the capiz chandelier is retired, so night is lit by the parol, the fairy
     # lights, the desk lamp and the screens
@@ -307,6 +311,18 @@ def setup_night(cozy=False):
             for dy in (-0.6, 0.6):
                 add_light('POINT', f'bedglow_{dx}_{dy}', glow + Vector((dx, dy, -0.05)), 2.2, (1.0, 0.75, 0.45), size=0.05)
         emission('emit_bedglow', (1, 0.78, 0.5), 9)
+    # the mushroom lamp on the nightstand: a soft glow from inside its shade
+    readlamp = world_pos('emit_readlamp', None)
+    if readlamp is not None:
+        add_light('POINT', 'readlamp', readlamp + Vector((0, 0, 0.04)), 4, (1.0, 0.76, 0.48), size=0.06)
+        emission('emit_readlamp', (1, 0.8, 0.55), 5)
+    # the arc lamp over the bean bag: a pool of light pointing down from under its shade
+    arc = scene.objects.get('emit_arclamp')
+    if arc:
+        mouth = arc.matrix_world.translation.copy()
+        light = add_light('AREA', 'arclamp', mouth + Vector((0, 0, -0.01)), 30, (1.0, 0.76, 0.48), size=0.24, direction=Vector((0, 0, -1)))
+        light.data.spread = math.radians(120)
+        emission('emit_arclamp', (1, 0.8, 0.55), 8)
     parol = world_pos('emit_parol', b(-2.2, 2.4, -1.9))
     add_light('POINT', 'parol', parol, 18, (1.0, 0.55, 0.2), size=0.15)
     emission('emit_parol', (1, 0.6, 0.2), 6)

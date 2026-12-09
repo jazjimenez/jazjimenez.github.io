@@ -4,7 +4,7 @@ import { Bloom, EffectComposer, N8AO, SMAA, ToneMapping, Vignette } from '@react
 import { ToneMappingMode } from 'postprocessing'
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import * as THREE from 'three'
-import { Clapperboard, FairyLights, Projector, Sungka } from './props2'
+import { Clapperboard, FairyLights, Projector } from './props2'
 import FirstPersonRig, { type IntroMode, type LaptopMode } from './FirstPersonRig'
 import { activeScreen, type FocusId, type ScreenId } from './screenPortal'
 import { onLiveTextureChange } from './liveTextures'
@@ -34,7 +34,26 @@ import {
   PaperStack,
   WallClock,
 } from './props'
-import { Nightstand, PolyHaven, RoundRug, RubberPlant, SnakePlant, Succulent } from './props3'
+import {
+  ArcLamp,
+  Backpack,
+  BeanBag,
+  BoardGames,
+  CardTable,
+  FloorCushion,
+  GameShelf,
+  LaundryBasket,
+  Nightstand,
+  PolyHaven,
+  ReadingLamp,
+  RoundRug,
+  RubberPlant,
+  SnakePlant,
+  StandFan,
+  Succulent,
+  Tsinelas,
+  WallShelf,
+} from './props3'
 import BakedScene, { BAKED_GLB, type ClickSpec } from './BakedScene'
 import RoomKeys from './RoomKeys'
 import Shell from './Shell'
@@ -249,10 +268,6 @@ function SceneObjects(p: Props) {
       <group position={[0, 2.62, -2.975]}>
         <FairyLights lit={p.night && !p.cozy} from={-2.7} to={1.05} sag={0.14} photos={[0.16, 0.36, 0.58, 0.8]} />
       </group>
-      {/* a sungka board on the floor under the window, mid-game */}
-      <group position={[-2.55, 0, -0.5]} rotation={[0, Math.PI / 2 - 0.12, 0]}>
-        <Sungka />
-      </group>
       {/* the projector on the record cabinet, lens to the room: a real 8 mm one at bake time */}
       <PolyHaven id="filmstrip_projector_8mm" position={[1.56, 0.62, -2.62]} rotation={[0, Math.PI / 2, 0]} scale={0.8}>
         <group scale={0.85}>
@@ -265,22 +280,70 @@ function SceneObjects(p: Props) {
       </PolyHaven>
 
       {/* real CC0 pieces, kept sparse (see props3.tsx): a plant in each empty corner, a nightstand by
-          the bed's head, a rug to ground the middle of the floor */}
+          the bed's head */}
       <PolyHaven id="potted_plant_02" position={[-2.6, 0, -2.58]} rotation={[0, 0.6, 0]}>
         <SnakePlant />
       </PolyHaven>
-      <PolyHaven id="pachira_aquatica_01" position={[-2.5, 0, 2.45]} rotation={[0, 0.4, 0]}>
+      <PolyHaven id="pachira_aquatica_01" position={[2.62, 0, 2.62]} rotation={[0, -0.8, 0]}>
         <RubberPlant />
       </PolyHaven>
-      <PolyHaven id="painted_wooden_nightstand" position={[2.72, 0, -0.06]} rotation={[0, -Math.PI / 2, 0]}>
+      {/* the bed's head is on the left wall, so the nightstand stands there too, toward the window */}
+      <PolyHaven id="painted_wooden_nightstand" position={[-2.72, 0, 1.4]} rotation={[0, Math.PI / 2, 0]}>
         <group rotation={[0, Math.PI / 2, 0]}>
           <Nightstand />
         </group>
       </PolyHaven>
-      <PolyHaven id="alarm_clock_01" position={[2.78, 0.62, 0.06]} rotation={[0, -Math.PI / 2 - 0.4, 0]} />
-      <group position={[-0.3, 0, 0.6]}>
+      <PolyHaven id="alarm_clock_01" position={[-2.78, 0.62, 1.28]} rotation={[0, Math.PI / 2 + 0.4, 0]} />
+      <group position={[-2.8, 0.62, 1.53]}>
+        <ReadingLamp lit={p.night && !p.cozy} />
+      </group>
+      {/* a floating shelf over the headboard */}
+      <group position={[-3, 1.55, 2.3]} rotation={[0, Math.PI / 2, 0]}>
+        <WallShelf />
+      </group>
+      {/* lived in: a stand fan aimed at the bed, the laundry beside it, tsinelas at the foot of the bed
+          and a backpack dropped by the door */}
+      <group position={[-0.9, 0, 1.45]} rotation={[0, -1.03, 0]}>
+        <StandFan />
+      </group>
+      <group position={[-1.5, 0, 1.3]} rotation={[0, 0.6, 0]}>
+        <LaundryBasket />
+      </group>
+      <group position={[-0.6, 0, 2.3]} rotation={[0, -0.3, 0]}>
+        <Tsinelas />
+      </group>
+      <group position={[0.58, 0, 2.62]} rotation={[0, Math.PI + 0.35, 0]}>
+        <Backpack />
+      </group>
+
+      {/* the game corner where the bed used to be: a bean bag, a low table mid-game of cards, a
+          floor cushion across from it and a stack of board games, all on the round rug */}
+      <group position={[1.95, 0, 1.0]}>
         <RoundRug />
       </group>
+      <group position={[2.35, 0, 2.0]} rotation={[0, -2.76, 0]}>
+        <BeanBag />
+      </group>
+      <group position={[1.95, 0, 1.0]} rotation={[0, 0.3, 0]}>
+        <CardTable />
+      </group>
+      <group position={[1.95, 0, 0.25]} rotation={[0, 0.3, 0]}>
+        <FloorCushion />
+      </group>
+      <group position={[1.15, 0, 1.1]} rotation={[0, -0.2, 0]}>
+        <FloorCushion color="#7f9a86" />
+      </group>
+      <group position={[2.66, 0, 0.82]} rotation={[0, 0.2, 0]}>
+        <BoardGames />
+      </group>
+      {/* an arc lamp leaning out over the bean bag, and a low shelf of more games on the right wall */}
+      <group position={[2.72, 0, 1.35]} rotation={[0, -0.55, 0]}>
+        <ArcLamp lit={p.night && !p.cozy} />
+      </group>
+      <group position={[2.97, 0, -0.55]} rotation={[0, -Math.PI / 2, 0]}>
+        <GameShelf />
+      </group>
+
       {/* a slate leaning on the wall at the desk's corner */}
       <group position={[0.86, 0.75, -2.935]} rotation={[-0.14, -0.18, 0]}>
         <Clapperboard />
@@ -354,8 +417,11 @@ function SceneObjects(p: Props) {
       >
         <RecordPlayer playing={playing} />
       </Clickable>
-      <Clickable id="guitar" position={[1.6, 0, -0.05]} label="Guitar" onClick={() => p.onExtra('guitar')} labelY={1.15}>
-        <GuitarStandIn />
+      {/* on its stand beside the nightstand, turned toward the middle of the room */}
+      <Clickable id="guitar" position={[-2.62, 0, 0.8]} label="Guitar" onClick={() => p.onExtra('guitar')} labelY={1.15}>
+        <group rotation={[0, 1.47, 0]}>
+          <GuitarStandIn />
+        </group>
       </Clickable>
       <Bed />
 

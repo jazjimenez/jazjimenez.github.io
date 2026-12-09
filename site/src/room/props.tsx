@@ -564,12 +564,12 @@ export function RecordPlayer({ playing }: { playing: boolean }) {
 
 export function Bed() {
   return (
-    <group name="model_bed" position={[2.45, 0, 1.25]}>
+    <group name="model_bed" position={[-1.89, 0, 2.3]} rotation={[0, Math.PI / 2, 0]}>
       {/* frame */}
       <RoundedBox args={[1.05, 0.3, 2.05]} radius={0.02} position={[0, 0.2, 0]} castShadow receiveShadow>
         <meshStandardMaterial map={wood()} />
       </RoundedBox>
-      {/* headboard against the back */}
+      {/* headboard against the left wall; the foot points along the front wall toward the door */}
       <RoundedBox args={[1.05, 0.9, 0.06]} radius={0.02} position={[0, 0.55, -1.0]} castShadow>
         <meshStandardMaterial map={wood()} />
       </RoundedBox>
@@ -676,7 +676,7 @@ export function WallClock({ face }: { face: THREE.Texture }) {
     hour.current.rotation.z = -((h + m / 60) / 12) * Math.PI * 2
   }
   return (
-    <group position={[0.5, 2.45, 2.98]} rotation={[0, Math.PI, 0]}>
+    <group position={[1.3, 2.45, 2.98]} rotation={[0, Math.PI, 0]}>
       <mesh castShadow rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[0.24, 0.24, 0.04, 40]} />
         <meshStandardMaterial color="#3b2416" />
@@ -705,7 +705,7 @@ export function WallClock({ face }: { face: THREE.Texture }) {
 
 export function Door() {
   return (
-    <group position={[-1.3, 0, 2.98]} rotation={[0, Math.PI, 0]}>
+    <group position={[-0.05, 0, 2.98]} rotation={[0, Math.PI, 0]}>
       {/* casing */}
       {[
         [0, 2.13, 1.06, 0.08],
@@ -756,7 +756,7 @@ export function CeilingLight({ on }: { on: boolean }) {
 /** The classic aparador (wardrobe) — every Filipino bedroom has one. */
 export function Aparador() {
   return (
-    <group position={[0.5, 0, 2.7]} rotation={[0, Math.PI, 0]}>
+    <group position={[1.3, 0, 2.7]} rotation={[0, Math.PI, 0]}>
       <RoundedBox args={[1.1, 2.0, 0.55]} radius={0.02} position={[0, 1.0, 0]} castShadow receiveShadow>
         <meshStandardMaterial map={wood()} color="#9a6a45" />
       </RoundedBox>

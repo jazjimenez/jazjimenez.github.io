@@ -28,7 +28,8 @@ for i in range(4):
         posters[i] = bpy.data.images.load(p)
 
 EXPOSURE = 1.25
-HOT = {'emit_parol': (3.2, 1.7, 0.5), 'emit_bulb': (6, 4.2, 2.2), 'emit_ceiling': (2.4, 2.05, 1.6)}
+HOT = {'emit_parol': (3.2, 1.7, 0.5), 'emit_bulb': (6, 4.2, 2.2), 'emit_ceiling': (2.4, 2.05, 1.6),
+       'emit_readlamp': (3.0, 2.3, 1.4), 'emit_arclamp': (4.0, 3.0, 1.7)}
 
 def tagged(o, prefix):
     return o.name.startswith(prefix) or (o.parent is not None and o.parent.name.startswith(prefix))

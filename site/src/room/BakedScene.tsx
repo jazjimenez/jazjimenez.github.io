@@ -32,6 +32,8 @@ const HOT: Record<string, THREE.Color> = {
   emit_neon: new THREE.Color(3.4, 2.6, 0.9),
   emit_fairy: new THREE.Color(3.2, 2.0, 0.9),
   emit_bedglow: new THREE.Color(3.0, 2.2, 1.3),
+  emit_readlamp: new THREE.Color(3.0, 2.3, 1.4),
+  emit_arclamp: new THREE.Color(4.0, 3.0, 1.7),
 }
 const SKY_DAY = new THREE.Color(1.7, 1.7, 1.7)
 const SKY_NIGHT = new THREE.Color(1, 1, 1)
@@ -99,7 +101,7 @@ export default function BakedScene({ night, cozy, rainy, playing, clickables, cu
       const alongX = dims.x > 5 && dims.z < 0.08 && box.min.z > 2.9
       const alongZ = dims.z > 5 && dims.x < 0.08 && box.min.x > 2.9
       // …and things standing against the front wall (wardrobe, door, clock) whose backs would face the camera
-      const againstFrontWall = (box.min.z + box.max.z) / 2 > 2.35
+      const againstFrontWall = (box.min.z + box.max.z) / 2 > 2.35 && box.max.z > 2.9 // flush with it, so not the bed beside it
       // …and things mounted on the right wall (bookshelf, neon), which would float where that wall is cut away
       const onRightWall = box.min.x > 2.6
       // the bookshelf and the flag neon above it are retired: hide them where they're baked into the GLB

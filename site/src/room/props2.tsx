@@ -80,62 +80,6 @@ export function NeonFlag({ lit }: { lit: boolean }) {
   )
 }
 
-/* ---------- sungka: the Filipino shell-and-pits board game ---------- */
-
-/** A carved sungka board with its 14 small pits, the two "houses" and cowrie shells. Long axis = x. */
-export function Sungka() {
-  const shells = useMemo(() => {
-    const parts: THREE.BufferGeometry[] = []
-    let seed = 7
-    const r = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646
-    const pits: [number, number, number][] = []
-    for (let i = 0; i < 7; i++) for (const z of [-0.045, 0.045]) pits.push([-0.21 + i * 0.07, z, 3])
-    pits.push([-0.33, 0, 9], [0.33, 0, 11]) // the houses hold more
-    for (const [x, z, n] of pits)
-      for (let k = 0; k < n; k++) {
-        const g = new THREE.SphereGeometry(0.007, 6, 4)
-        g.scale(1.4, 0.7, 1)
-        g.rotateY(r() * Math.PI)
-        g.translate(x + (r() - 0.5) * 0.02, 0.058 + r() * 0.006, z + (r() - 0.5) * 0.02)
-        parts.push(g)
-      }
-    return merged(parts)
-  }, [])
-  const wood = <meshStandardMaterial color="#6b3f22" roughness={0.55} />
-  const pit = <meshStandardMaterial color="#2a170c" roughness={0.9} />
-  return (
-    <group>
-      {/* a boat-shaped board on two low feet */}
-      <RoundedBox args={[0.8, 0.05, 0.17]} radius={0.02} position={[0, 0.035, 0]} castShadow receiveShadow>
-        {wood}
-      </RoundedBox>
-      {[-0.42, 0.42].map((x) => (
-        <mesh key={x} position={[x, 0.035, 0]} rotation={[0, 0, x > 0 ? -0.25 : 0.25]} castShadow>
-          <boxGeometry args={[0.08, 0.04, 0.1]} />
-          {wood}
-        </mesh>
-      ))}
-      {Array.from({ length: 7 }, (_, i) =>
-        [-0.045, 0.045].map((z) => (
-          <mesh key={`${i}${z}`} position={[-0.21 + i * 0.07, 0.0605, z]}>
-            <cylinderGeometry args={[0.022, 0.022, 0.002, 16]} />
-            {pit}
-          </mesh>
-        )),
-      )}
-      {[-0.33, 0.33].map((x) => (
-        <mesh key={x} position={[x, 0.0605, 0]}>
-          <cylinderGeometry args={[0.042, 0.042, 0.002, 20]} />
-          {pit}
-        </mesh>
-      ))}
-      <mesh geometry={shells} castShadow>
-        <meshStandardMaterial color="#efe6d6" roughness={0.4} />
-      </mesh>
-    </group>
-  )
-}
-
 /* ---------- a 16mm film projector ---------- */
 
 function Reel({ r }: { r: number }) {
