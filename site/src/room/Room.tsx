@@ -96,6 +96,8 @@ type Props = {
   /** Which of the three views you're looking at (0 left, 1 center, 2 right). */
   look: number
   onLookRequest: (dir: -1 | 1) => void
+  /** Ink mode: the room as a two-colour pen-and-halftone print instead of full colour. */
+  ink: boolean
 }
 
 /**
@@ -106,8 +108,6 @@ type Props = {
  */
 type Tier = 0 | 1 | 2
 const TIER_DPR: Record<Tier, number> = { 0: 1, 1: 1.25, 2: 2 }
-/** Ink mode: the room as a two-colour pen-and-halftone print (prototype, ?ink in the URL). */
-const INK = typeof window !== 'undefined' && new URLSearchParams(location.search).has('ink')
 const START_TIER: Tier = typeof window !== 'undefined' && window.innerWidth < 720 ? 1 : 2
 
 /** Use the Blender-baked room when its files are deployed; otherwise the realtime-lit room. */
@@ -151,7 +151,7 @@ export default function Room(props: Props) {
         {!baked && <StaticShadows deps={[props.night, props.rainy]} />}
         <QualityGovernor tier={tier} onChange={setTier} />
         {/* ambient occlusion is baked in, so the baked room only needs bloom */}
-        {INK ? (
+        {props.ink ? (
           <InkEffects night={props.night} cozy={props.cozy} />
         ) : (
           tier > 0 && <Effects night={props.night} ao={!baked && tier === 2} vignette={props.intro === 'done'} />
@@ -236,7 +236,7 @@ function BakedRoomScene(p: Props) {
         playing={playing}
         clickables={live}
         cutaway={p.intro !== 'done'}
-        ink={INK}
+        ink={p.ink}
       />
     </>
   )

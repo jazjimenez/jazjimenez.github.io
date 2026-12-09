@@ -235,6 +235,29 @@ function Clock() {
   return <span ref={ref} className="tc" />
 }
 
+const LOOK_KEY = 'kwarto-look'
+
+/** Ink print unless the visitor switched to colour before. ?ink / ?colour in the URL win (for sharing either look). */
+function initialInk() {
+  const q = new URLSearchParams(location.search)
+  if (q.has('ink')) return true
+  if (q.has('colour') || q.has('color')) return false
+  try {
+    return localStorage.getItem(LOOK_KEY) !== 'colour'
+  } catch {
+    return true
+  }
+}
+
+/** Switches the room between the ink print and full colour. Names the look it switches to. */
+function LookToggle({ ink, onChange, className }: { ink: boolean; onChange: (ink: boolean) => void; className: string }) {
+  return (
+    <button className={className} onClick={() => onChange(!ink)} aria-label={ink ? 'Show the room in full colour' : 'Show the room as an ink print'}>
+      {ink ? 'Colour' : 'Ink'}
+    </button>
+  )
+}
+
 function setHash(hash: string) {
   if (location.hash !== hash) history.replaceState(null, '', hash || location.pathname + location.search)
 }
@@ -247,6 +270,15 @@ export default function App() {
     return 'landing'
   })
   const [nightOverride, setNightOverride] = useState<boolean | null>(null)
+  // the room is drawn as a two-colour ink print by default; full colour is a switch away (remembered)
+  const [ink, setInk] = useState(initialInk)
+  useEffect(() => {
+    try {
+      localStorage.setItem(LOOK_KEY, ink ? 'ink' : 'colour')
+    } catch {
+      /* private mode: just don't remember */
+    }
+  }, [ink])
   const [look, setLook] = useState(1) // 0 left · 1 center (desk) · 2 right
   const [focus, setFocus] = useState<FocusId | null>(null) // zoomed in on the corkboard
   const turn = (dir: -1 | 1) => {
@@ -428,6 +460,7 @@ export default function App() {
           <Room
             night={night}
             cozy={cozy}
+            ink={ink}
             onLamp={() => {
               // daytime: jump straight to a cozy night; at night: toggle the other lights
               if (!night) {
@@ -479,25 +512,28 @@ export default function App() {
           <Sparkle base="twinkle" className="twinkle--c" />
           <header className="cine-bar cine-bar--top">
             <span className="cine-bar__name">{profile.name.replace(/ Jacob /, ' ')}</span>
-            <span className="cine-bar__place">
-              Manila <Clock />
+            <span className="cine-bar__right">
+              <LookToggle ink={ink} onChange={setInk} className="cine-bar__toggle" />
+              <span className="cine-bar__place">
+                Manila <Clock />
+              </span>
             </span>
           </header>
           <div className="welcome__card">
             <Poster />
             <div className="welcome__text">
-            <h1 className="welcome__h1">Jaztin Jimenez, backend developer in Manila</h1>
+            <h1 className="welcome__h1">I build the parts you don&rsquo;t see, and teach machines Filipino.</h1>
             <ul className="tags" aria-label="Focus">
               <li className="tag tag--solid">Backend</li>
               <li className="tag">Databases</li>
               <li className="tag">Filipino NLP</li>
             </ul>
             <p className="welcome__lede">
-              <i lang="tl">Kwarto</i> is Tagalog for room. This one&rsquo;s mine: walk in to see my databases, my backends and my research on language tech for Filipino.
+              <i lang="tl">Kwarto</i> means room. This one&rsquo;s mine. Every object in it opens something: projects, papers, the films I won&rsquo;t stop recommending.
             </p>
             <div className="welcome__actions">
               <button className="btn btn--enter" onClick={() => setView('arriving')}>
-                Enter the room <span aria-hidden>→</span>
+                Take a look around <span aria-hidden>→</span>
               </button>
               {__HAS_RESUME__ && (
                 <a className="welcome__link" href={RESUME_URL} target="_blank" rel="noreferrer">
@@ -537,6 +573,7 @@ export default function App() {
             </div>
             <div className="hud__actions">
               <ScenesSlate found={guide.found} onReplay={() => setCommentaryOn(true)} />
+              <LookToggle ink={ink} onChange={setInk} className="hud__link" />
               {__HAS_RESUME__ && (
                 <a className="hud__link" href={RESUME_URL} target="_blank" rel="noreferrer">
                   Résumé

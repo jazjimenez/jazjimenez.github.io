@@ -101,7 +101,10 @@ export default function BakedScene({ night, cozy, rainy, playing, clickables, cu
       const alongX = dims.x > 5 && dims.z < 0.08 && box.min.z > 2.9
       const alongZ = dims.z > 5 && dims.x < 0.08 && box.min.x > 2.9
       // …and things standing against the front wall (wardrobe, door, clock) whose backs would face the camera
-      const againstFrontWall = (box.min.z + box.max.z) / 2 > 2.35 && box.max.z > 2.9 // flush with it, so not the bed beside it
+      let inBed = false
+      mesh.traverseAncestors((a) => void (a.name === 'model_bed' && (inBed = true)))
+      // (the bed stands along that wall too, but its foot faces the side, so it stays)
+      const againstFrontWall = (box.min.z + box.max.z) / 2 > 2.35 && !inBed
       // …and things mounted on the right wall (bookshelf, neon), which would float where that wall is cut away
       const onRightWall = box.min.x > 2.6
       // the bookshelf and the flag neon above it are retired: hide them where they're baked into the GLB

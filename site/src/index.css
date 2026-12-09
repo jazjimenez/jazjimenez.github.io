@@ -693,6 +693,22 @@ code,
   bottom: 0;
   justify-content: center;
 }
+.cine-bar__right {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.cine-bar__toggle {
+  padding: 6px 2px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: currentColor;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
 .cine-bar__name {
   color: var(--cream-2);
   font-weight: 500;
