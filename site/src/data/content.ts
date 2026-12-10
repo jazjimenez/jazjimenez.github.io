@@ -52,7 +52,7 @@ export const profile = {
   siteUrl: 'https://jazjimenez.github.io/',
   /** One-paragraph summary: the first thing a recruiter (or an AI screener) reads. */
   summary:
-    "Computer Science student (Software Technology) at De La Salle University (expected to graduate August 2027), focused on backend development and database design, with research in Filipino natural language processing. Co-author of TagaBaybay, a rule-based system for respelling English loanwords in Filipino, published at IEEE TENCON 2026. Senior Full-Stack Web Developer at Archers Network, DLSU's student TV network: built the website's content management system and backend, and deployed it on AWS. Built the PostgreSQL database for a poultry-farm client's records system, and chaired the Philippine Language Similarity shared task at AILRIC 2026. AWS Certified Cloud Practitioner.",
+    "Computer Science student (Software Technology) at De La Salle University (expected to graduate August 2027), focused on backend development and database design, with research in Filipino natural language processing. Co-author of TagaBaybay, a rule-based system for respelling English loanwords in Filipino, published at IEEE TENCON 2026. For my thesis, helped build an 11.3-hour Filipino-English audio-visual speech corpus and fine-tuned AV-HuBERT on it. Senior Full-Stack Web Developer at Archers Network, DLSU's student TV network: built the website's content management system and backend, and deployed it on AWS. Built the PostgreSQL database for a poultry-farm client's records system, and chaired the Philippine Language Similarity shared task at AILRIC 2026. AWS Certified Cloud Practitioner.",
   /** What you're looking for. Text in "(TODO …)" is hidden from the public page. */
   lookingFor: 'Backend, database or data engineering roles, internship or entry-level. (TODO: confirm the role types and your availability date)',
   spokenLanguages: ['English', 'Filipino'],
@@ -173,16 +173,24 @@ export const projects: Project[] = [
   {
     id: 'avsr-pipeline',
     title: 'Corpus-Switch',
-    tagline: 'Undergraduate thesis: an MLLM-assisted pipeline for building a code-switched Filipino-English audio-visual speech dataset',
+    tagline: 'Undergraduate thesis: the first code-switched Filipino-English audio-visual speech corpus, and the models trained on it',
     year: '2026',
     role: 'Researcher, co-author · thesis team of 4',
-    status: 'In progress',
+    status: 'In progress · preliminary results',
     summary: [
       'Audio-visual speech recognition (AVSR) uses both the sound of speech and the movement of the lips. Datasets for it barely exist for Filipino, and even less for the Filipino-English code-switching people actually speak every day.',
-      'Corpus-Switch builds that dataset from online video with a pipeline assisted by multimodal LLMs: collection, audio-visual preprocessing, synchronization, pseudo-labelling, forced alignment and quality control. The proposal was presented at the AILRIC 2026 Student Research Workshop.',
+      'Corpus-Switch builds that dataset from online video. Videos are screened, converted, synchronized and mouth-tracked; a LoRA-fine-tuned MMS-LLaMA writes the transcripts; people review the words it is least sure of; and the corrected text is force-aligned to the audio. The result is 11.3 hours of Taglish speech in 8,314 segments from 21 videos, split so no speaker, video or show is on both sides.',
+      'To check the corpus is actually usable, I fine-tuned AV-HuBERT Large on it to recognize speech from lips only, audio only, and both.',
     ],
-    highlights: ['Proposal presented at the AILRIC 2026 Student Research Workshop, Cebu', 'Advised by Nathaniel Oco, De La Salle University'],
-    stack: ['Python', 'Multimodal LLMs', 'Forced alignment', 'Audio-visual preprocessing'],
+    highlights: [
+      'Corpus: 11.3 hours, 8,314 segments; 8.7 hours of human-corrected training data',
+      'Fine-tuned AV-HuBERT Large (477M parameters) on one A100: 37.8% WER on unseen speakers, and adding video cut WER by 4.3 points over audio alone (preliminary, one test video)',
+      "Built the labeler's fine-tuning set: 708 segments annotated twice, blind (κ 0.95), taking MMS-LLaMA from 130.9% to 23.8% WER",
+      "Built the 363-segment gold standard: agreement rose from Cohen's κ 0.72 to 1.00 and word-timing disagreement fell to 14.6 ms; an outside validator matched the team",
+      'Co-built the confidence-guided review of 90,329 words, which cut WER from 23.6% to 8.1%',
+      'Proposal presented at the AILRIC 2026 Student Research Workshop, Cebu; advised by Nathaniel Oco',
+    ],
+    stack: ['Python', 'PyTorch', 'AV-HuBERT', 'MMS-LLaMA', 'LoRA', 'Forced alignment', 'Svelte', 'FastAPI'],
     links: [],
   },
   {
