@@ -38,7 +38,7 @@ export default function Poster() {
   return (
     <div className="poster" aria-hidden>
       <div className="poster__top welcome__title">
-        <span data-t="Kwarto">Kwarto</span>
+        <span data-t="Kwarto ko">Kwarto ko</span>
       </div>
       <div className="poster__frame">
         <div className="poster__pattern">
@@ -53,7 +53,6 @@ export default function Poster() {
         <Sparkle className="poster__spark--d" />
       </div>
       <Badge />
-      <div className="poster__script">ni Jaztin</div>
     </div>
   )
 }

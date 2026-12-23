@@ -36,6 +36,8 @@ const LANDING_OFFSET = new THREE.Vector3(6.2, 4.4, 6.6)
 const ARRIVE_VIA = new THREE.Vector3(1.6, 2.2, 1.4)
 // On wide screens the welcome text sits on the left, so shift the room toward the right of the frame.
 const LANDING_SHIFT = 0.17 // fraction of the view width
+// Matches the stacked-layout media query in index.css: (max-width: 720px), (max-aspect-ratio: 19/20)
+const isStackedViewport = (w: number, h: number) => w <= 720 || w / h < 0.95
 
 /** Critically damped spring step (Game Programming Gems 4, "smooth damp"). Returns [value, velocity]. */
 function damp(x: number, target: number, v: number, smoothTime: number, dt: number): [number, number] {
@@ -119,15 +121,18 @@ export default function FirstPersonRig({
   }, [camera, size.width, size.height, invalidate])
 
   // Landing pose: back far enough that the whole room fits the space beside the welcome text
-  // (on wide screens) or above it (on narrow ones). The room spans about 0.95 of the view height at k = 1.
+  // (side-by-side) or above it (stacked). The room spans about 0.95 of the view height at k = 1.
   const landingPos = useRef(new THREE.Vector3())
   const landingPose = () => {
     const w = size.width
     const h = size.height
     let k = 1.4
-    if (w / h >= 1) {
-      const free = w - (w / h > 1.1 && landingMotion.textRight > 0 ? landingMotion.textRight : w * 0.34)
-      k = Math.min(1.9, Math.max(1.08, (0.95 * h) / (0.84 * free)))
+    if (!isStackedViewport(w, h)) {
+      const occupied = landingMotion.textRight > 0 ? landingMotion.textRight : w * 0.38
+      const free = Math.max(w * 0.42, w - occupied)
+      k = Math.min(2.35, Math.max(1.1, (0.98 * h) / (0.82 * free)))
+    } else {
+      k = Math.min(2.05, Math.max(1.38, (0.95 * h) / (0.82 * w)))
     }
     return landingPos.current.copy(LANDING_TARGET).addScaledVector(LANDING_OFFSET, k)
   }
@@ -301,11 +306,12 @@ export default function FirstPersonRig({
     const cam = camera as THREE.PerspectiveCamera
     const w = size.width
     const h = size.height
-    // wide: room to the right of the text · portrait: room above the text (which sits at the bottom)
-    // centre the room in the free space right of the text (its centre is textRight / 2 right of the middle)
+    const stacked = isStackedViewport(w, h)
+    // side-by-side: centre the room in the free space right of the text (its centre is textRight / 2 right of middle)
+    // stacked: shift the room cleanly above the bottom poster + text row
     const shift = landingMotion.textRight > 0 ? landingMotion.textRight / 2 : w * LANDING_SHIFT
-    const sx = w / h > 1.1 ? -amount * shift : 0
-    const sy = w / h < 0.9 ? h * amount * 0.2 : 0
+    const sx = !stacked ? -amount * shift : 0
+    const sy = stacked ? h * amount * 0.21 : 0
     if (Math.abs(sx) + Math.abs(sy) > 0.5) cam.setViewOffset(w, h, sx, sy, w, h)
     else if (cam.view?.enabled) cam.clearViewOffset()
   }

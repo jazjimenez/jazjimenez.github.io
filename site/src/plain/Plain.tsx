@@ -11,7 +11,17 @@ const RESUME_URL = `${import.meta.env.BASE_URL}${profile.resume}`
  * addresses written out as text. It is also pre-rendered into index.html at build time
  * (scripts/prerender.mjs), so it can be read without running any JavaScript.
  */
-export default function Plain({ onEnterRoom, webgl, roomReady = true }: { onEnterRoom: () => void; webgl: boolean; roomReady?: boolean }) {
+export default function Plain({
+  onEnterRoom,
+  onBackToLanding,
+  webgl,
+  roomReady = true,
+}: {
+  onEnterRoom: () => void
+  onBackToLanding?: () => void
+  webgl: boolean
+  roomReady?: boolean
+}) {
   const email = realEmail(profile.email)
   const links = profile.links.filter(realLink)
   const lookingFor = pub(profile.lookingFor)
@@ -26,10 +36,18 @@ export default function Plain({ onEnterRoom, webgl, roomReady = true }: { onEnte
     <main className="sv" aria-label={`${profile.name}: profile`}>
       <header className="sv-head">
         <div className="sv-top">
-          <span>
-            <i lang="tl">Kwarto ni Jaztin</i>
-            <span className="sv-top__sub"> · CV</span>
-          </span>
+          {webgl && roomReady && onBackToLanding ? (
+            <button type="button" className="sv-back" onClick={onBackToLanding}>
+              <span className="sv-back__arrow" aria-hidden>↑</span>
+              <i lang="tl">Kwarto ni Jaztin</i>
+              <span className="sv-top__sub"> · Back to landing</span>
+            </button>
+          ) : (
+            <span>
+              <i lang="tl">Kwarto ni Jaztin</i>
+              <span className="sv-top__sub"> · CV</span>
+            </span>
+          )}
           {webgl &&
             (roomReady ? (
               <button className="sv-room" onClick={onEnterRoom}>
@@ -271,6 +289,30 @@ export default function Plain({ onEnterRoom, webgl, roomReady = true }: { onEnte
           </p>
         )}
       </section>
+
+      {webgl && roomReady && onBackToLanding && (
+        <aside className="sv-invite" aria-label="Visit the 3D room">
+          <div className="sv-invite__copy">
+            <p className="sv-invite__title">
+              <Sparkle base="sv-invite__star" className="sv-invite__star--icon" />
+              <span>
+                Go check out my <i lang="tl">kwarto</i>!
+              </span>
+            </p>
+            <p className="sv-invite__lede">
+              Head back up to the landing page to see my room, or step straight inside to poke around the desk.
+            </p>
+          </div>
+          <div className="sv-invite__actions">
+            <button type="button" className="sv-room" onClick={onBackToLanding}>
+              Back to landing <span aria-hidden>↑</span>
+            </button>
+            <button type="button" className="sv-invite__btn" onClick={onEnterRoom}>
+              Enter the room <span aria-hidden>→</span>
+            </button>
+          </div>
+        </aside>
+      )}
 
       <footer className="sv-foot">
         {edge && (

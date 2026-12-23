@@ -8,6 +8,7 @@ import { landingMotion, setLandingPaused, setLandingTextRight } from './room/lan
 import { useManilaClock, useManilaWeather } from './hooks/useManila'
 import Plain from './plain/Plain'
 import Poster, { Sparkle } from './Poster'
+import CursorHalftone from './CursorHalftone'
 import { drawInk } from './inkTransition'
 import type { RoomExtraKey } from './room/Room'
 import type { FocusId, ScreenId } from './room/screenPortal'
@@ -91,43 +92,48 @@ function useLandingSnap(scroller: React.RefObject<HTMLDivElement | null>, active
     if (!active || !el) return
     let quietUntil = 0 // swallow trackpad momentum for a moment after each glide
     let touchY: number | null = null
-    let atTopSince = 0 // when scrolling up through the simple version last reached its top
+    let atTopUntil = 0 // short non-extending cushion when scrolling up hits the top of #simple
+    let upAccum = 0 // deliberate upward scroll at the boundary
     const simpleTop = () => document.getElementById('simple')?.offsetTop ?? el.clientHeight
     const go = (dir: 1 | -1, ms?: number) => {
-      glideTo(el, dir > 0 ? simpleTop() : 0, () => (quietUntil = performance.now() + 450), ms)
+      upAccum = 0
+      glideTo(el, dir > 0 ? simpleTop() : 0, () => (quietUntil = performance.now() + 260), ms)
     }
     /** Should input in direction `dir` be taken over by a glide (true), or scroll normally (false)? */
     const takeOver = (dir: 1 | -1) => {
       const top = simpleTop()
       if (el.scrollTop < top - 2) return true // on the welcome screen or in between
-      return dir < 0 && el.scrollTop <= top + 2 // at the very top of the simple version, going up
+      return dir < 0 && el.scrollTop <= top + 8 // at the top of the simple version, going up
     }
     const busy = () => gliding || performance.now() < quietUntil
 
     const onWheel = (e: WheelEvent) => {
       if (Math.abs(e.deltaY) < 2) return
       const dir = e.deltaY > 0 ? 1 : -1
+      if (dir > 0) upAccum = 0
       if (busy()) {
-        if (takeOver(dir) || gliding || el.scrollTop <= simpleTop() + 2) e.preventDefault()
+        if (takeOver(dir) || gliding || el.scrollTop <= simpleTop() + 8) e.preventDefault()
         return
       }
       const top = simpleTop()
-      // Flicking up while reading: stop at the top of the simple version instead of flying past it.
-      if (dir < 0 && el.scrollTop > top + 2 && el.scrollTop + e.deltaY < top) {
+      const now = performance.now()
+      // Flicking up while reading: land cleanly at the top of the simple version with a brief cushion,
+      // then let continued upward scrolling glide straight back to the landing page.
+      if (dir < 0 && el.scrollTop > top + 8 && el.scrollTop + e.deltaY < top) {
         e.preventDefault()
         el.style.scrollBehavior = 'auto'
         el.scrollTop = top
         el.style.scrollBehavior = ''
-        atTopSince = performance.now()
+        atTopUntil = now + 180
+        upAccum = 0
         return
       }
       if (!takeOver(dir)) return
       e.preventDefault()
       if (dir < 0 && el.scrollTop <= 0) return
-      // …and only a fresh scroll up from there (not the same flick's momentum) goes back to the welcome screen
-      if (dir < 0 && performance.now() - atTopSince < 400) {
-        atTopSince = performance.now()
-        return
+      if (dir < 0 && now < atTopUntil) {
+        upAccum += -e.deltaY
+        if (upAccum < 140) return
       }
       go(dir)
     }
@@ -218,10 +224,10 @@ function clearLandingLayers(app: HTMLElement) {
 
 /**
  * Sweeps the halftone ink down over the simple version until the screen is solid blue (p = 0.55),
- * swaps cleanly to the 3D room underneath, then drains the ink off the bottom (p = 0.55 → 0).
- * Used when entering the room from deep inside the simple version so the page never visibly rewinds.
+ * swaps cleanly to the destination underneath, then drains the ink off the bottom (p = 0.55 → 0).
+ * Used when leaving deep inside the simple version so the page never visibly rewinds.
  */
-function sweepInkToRoom(app: HTMLElement, onMidpoint: () => void, onDone: () => void) {
+function sweepInk(app: HTMLElement, onMidpoint: () => void, onDone: () => void) {
   const ink = app.querySelector<HTMLCanvasElement>('.ink')
   if (!ink || reducedMotion()) {
     onMidpoint()
@@ -257,7 +263,7 @@ function sweepInkToRoom(app: HTMLElement, onMidpoint: () => void, onDone: () => 
 }
 
 /** Landing → simple version hand-off at progress p (0..1). Compositor-only: transform + opacity. */
-function applyLandingProgress(app: HTMLElement, p: number) {
+function applyLandingProgress(app: HTMLElement, p: number, paintInk = true) {
   const q = (sel: string) => app.querySelector<HTMLElement>(sel)
   const set = (el: HTMLElement | null, transform: string | null, opacity: number | null) => {
     if (!el) return
@@ -272,6 +278,8 @@ function applyLandingProgress(app: HTMLElement, p: number) {
     stage.style.transform = p > 0 ? `translate3d(0, ${(-6 * vh * e).toFixed(1)}px, 0) scale(${(1 - 0.2 * e).toFixed(4)})` : ''
     stage.style.clipPath = p > 0 ? `inset(0 round ${(28 * e).toFixed(1)}px)` : ''
   }
+  const welcome = q('.welcome')
+  if (welcome && p <= 0) welcome.style.opacity = ''
   set(q('.landing-dim'), null, 0.9 * p)
   // the title card shoots up, shrinks and fades; the letterbox bars pull away
   set(q('.welcome__card'), `translate3d(0, ${(-28 * vh * p).toFixed(1)}px, 0) scale(${(1 - 0.16 * p).toFixed(4)})`, 1 - 2 * p)
@@ -279,8 +287,10 @@ function applyLandingProgress(app: HTMLElement, p: number) {
   set(q('.cine-bar--bottom'), null, 1 - 4 * p)
   set(q('.frame-corners'), null, 1 - 3 * p)
   // the hand-off itself: halftone ink rises from the bottom, then clears top-down onto the simple version
-  const ink = q('.ink') as HTMLCanvasElement | null
-  if (ink) drawInk(ink, p)
+  if (paintInk) {
+    const ink = q('.ink') as HTMLCanvasElement | null
+    if (ink) drawInk(ink, p)
+  }
 }
 
 /**
@@ -292,8 +302,9 @@ function useLandingTextEdge(active: boolean) {
     if (!active) return
     const card = document.querySelector<HTMLElement>('.welcome__card')
     if (!card) return
-    const measure = () => setLandingTextRight(card.offsetLeft + card.offsetWidth + 32)
+    const measure = () => setLandingTextRight(card.offsetLeft + card.offsetWidth + 40)
     measure()
+    void document.fonts?.ready.then(measure)
     const ro = new ResizeObserver(measure)
     ro.observe(card)
     window.addEventListener('resize', measure)
@@ -386,6 +397,8 @@ export default function App() {
   const [slowLoad, setSlowLoad] = useState(false)
   const [loaderVisible, setLoaderVisible] = useState(() => location.hash !== '#simple' && location.hash !== '#laptop')
   const [readyCue, setReadyCue] = useState<'hidden' | 'open' | 'closing'>('hidden')
+  const [simpleScrolled, setSimpleScrolled] = useState(false)
+  const simpleScrolledRef = useRef(false)
   const readyCueRef = useRef(readyCue)
   readyCueRef.current = readyCue
   const browsingSimpleRef = useRef(browsingSimple)
@@ -520,7 +533,7 @@ export default function App() {
       return
     }
     inkSweepingRef.current = true
-    sweepInkToRoom(
+    sweepInk(
       app,
       () => {
         const prevBehavior = el.style.scrollBehavior
@@ -530,6 +543,46 @@ export default function App() {
         clearLandingLayers(app)
         setLandingPaused(false)
         setView('arriving')
+      },
+      () => {
+        inkSweepingRef.current = false
+      },
+    )
+  }
+  const backToLandingFromSimple = () => {
+    if (!roomReady || inkSweepingRef.current) return
+    setReadyCue('hidden')
+    setBrowsingSimple(false)
+    if (simpleScrolledRef.current) {
+      simpleScrolledRef.current = false
+      setSimpleScrolled(false)
+    }
+    landingMotion.opening = false
+    const el = scroller.current
+    const app = appRef.current
+    if (!el || !app || reducedMotion()) {
+      if (el) el.scrollTop = 0
+      if (app) applyLandingProgress(app, 0)
+      setLandingPaused(false)
+      setHash('')
+      return
+    }
+    const simpleTop = document.getElementById('simple')?.offsetTop ?? el.clientHeight
+    if (el.scrollTop <= simpleTop + 140) {
+      glideTo(el, 0, () => setHash(''))
+      return
+    }
+    inkSweepingRef.current = true
+    sweepInk(
+      app,
+      () => {
+        const prevBehavior = el.style.scrollBehavior
+        el.style.scrollBehavior = 'auto'
+        el.scrollTop = 0
+        el.style.scrollBehavior = prevBehavior
+        applyLandingProgress(app, 0, false)
+        setLandingPaused(false)
+        setHash('')
       },
       () => {
         inkSweepingRef.current = false
@@ -578,6 +631,12 @@ export default function App() {
     // no React state here: re-rendering mid-scroll would hitch the animation
     setLandingPaused(p > 0.01 || gliding)
     setHash(p > 0.6 ? '#simple' : '')
+    const simpleTop = document.getElementById('simple')?.offsetTop ?? el.clientHeight
+    const deep = el.scrollTop > simpleTop + 140
+    if (deep !== simpleScrolledRef.current) {
+      simpleScrolledRef.current = deep
+      setSimpleScrolled(deep)
+    }
     if (p < 0.25) {
       if (readyCueRef.current === 'open') setReadyCue('hidden')
       if (browsingSimpleRef.current) setBrowsingSimple(false)
@@ -649,12 +708,26 @@ export default function App() {
   }, [view])
 
   // No WebGL: just the simple version.
-  if (!webgl) return <Plain webgl={false} onEnterRoom={() => {}} />
+  if (!webgl) {
+    return (
+      <div className="simple-section">
+        <CursorHalftone variant="sticky" active />
+        <Plain webgl={false} onEnterRoom={() => {}} />
+      </div>
+    )
+  }
 
   const card = extra ? roomExtras[extra] : null
 
   return (
     <div className={`app${night ? ' app--night' : ''}${reveal === 'done' ? '' : ` app--reveal-${reveal}`}`} ref={appRef}>
+      {(view === 'landing' || view === 'arriving') && showWelcome && (
+        <CursorHalftone
+          variant="welcome"
+          active={!loaderBlocking}
+          className={view === 'arriving' ? 'cursor-halftone--leaving' : undefined}
+        />
+      )}
       <div className="stage">
         <Suspense fallback={null}>
           <Room
@@ -729,14 +802,14 @@ export default function App() {
               <div className="welcome__card">
                 <Poster />
                 <div className="welcome__text">
-                  <h1 className="welcome__h1">I build the parts you don&rsquo;t see, and teach machines Filipino.</h1>
+                  <h1 className="welcome__h1">I design databases, wire backends, and teach computers Taglish.</h1>
                   <ul className="tags" aria-label="Focus">
                     <li className="tag tag--solid">Full-Stack</li>
                     <li className="tag">Databases</li>
                     <li className="tag">Filipino NLP</li>
                   </ul>
                   <p className="welcome__lede">
-                    <i lang="tl">Kwarto</i> means room. This one&rsquo;s mine. Every object in it opens something: projects, papers, the films I won&rsquo;t stop recommending.
+                    <i lang="tl">Tuloy ka</i> — come on in. <i lang="tl">Kwarto</i> means room, and this one&rsquo;s mine. Poke around the desk for my code, papers, and the four films I won&rsquo;t shut up about.
                   </p>
                   <div className="welcome__actions">
                     <button className="btn btn--enter" onClick={() => setView('arriving')}>
@@ -763,11 +836,20 @@ export default function App() {
             </section>
           )}
           <section id="simple" className="simple-section" aria-label="CV">
-            <Plain webgl roomReady={roomReady} onEnterRoom={enterRoomFromSimple} />
+            <CursorHalftone variant="sticky" active={!loaderBlocking} />
+            <Plain webgl roomReady={roomReady} onEnterRoom={enterRoomFromSimple} onBackToLanding={backToLandingFromSimple} />
           </section>
         </div>
       )}
       {(view === 'landing' || view === 'arriving') && <canvas className="ink" aria-hidden />}
+
+      {view === 'landing' && roomReady && simpleScrolled && readyCue === 'hidden' && (
+        <button type="button" className="sv-float-up" onClick={backToLandingFromSimple}>
+          <Sparkle base="sv-float-up__star" className="sv-float-up__star--icon" />
+          <span>Go check out my <i lang="tl">kwarto</i>!</span>
+          <span className="sv-float-up__arrow" aria-hidden>↑</span>
+        </button>
+      )}
 
       {view === 'landing' && roomReady && readyCue !== 'hidden' && (
         <aside
