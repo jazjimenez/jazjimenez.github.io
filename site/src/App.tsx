@@ -1,11 +1,11 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { reducedMotion } from './reducedMotion'
 import { letterboxd, papers, profile, roomExtras, TMDB_CREDIT } from './data/content'
 import { pub, pubList } from './data/publish'
 import Desktop, { type AppId } from './desktop/Desktop'
 import { Commentary, SCENES, ScenesSlate, useGuide, WrapCredits } from './guide'
 import { landingMotion, setLandingPaused, setLandingTextRight } from './room/landingMotion'
-import { isManilaNight, useManilaClock, useManilaWeather } from './hooks/useManila'
+import { useManilaClock, useManilaWeather } from './hooks/useManila'
 import Plain from './plain/Plain'
 import Poster, { Sparkle } from './Poster'
 import { drawInk } from './inkTransition'
@@ -13,7 +13,29 @@ import type { RoomExtraKey } from './room/Room'
 import type { FocusId, ScreenId } from './room/screenPortal'
 import { PORTAL_ID } from './room/portalId'
 
-const Room = lazy(() => import('./room/Room'))
+const loadRoom = () => import('./room/Room')
+const Room = lazy(loadRoom)
+
+/** Start fetching the 3D room bundle, GLB and day lightmap in parallel on first tick (skipped for #simple/#laptop/no-WebGL). */
+function preloadRoomAssets() {
+  if (typeof window === 'undefined' || !hasWebGL()) return
+  if (location.hash === '#simple' || location.hash === '#laptop') return
+  void loadRoom()
+  if (!__HAS_BAKED__ || new URLSearchParams(location.search).has('realtime')) return
+  const base = import.meta.env.BASE_URL
+  const addPreload = (href: string, as: 'fetch' | 'image') => {
+    if (document.head.querySelector(`link[rel="preload"][href="${href}"]`)) return
+    const link = document.createElement('link')
+    link.rel = 'preload'
+    link.as = as
+    link.href = href
+    link.crossOrigin = 'anonymous'
+    document.head.appendChild(link)
+  }
+  addPreload(`${base}room/room_baked.glb`, 'fetch')
+  addPreload(`${base}room/lightmap_day.webp`, 'image')
+}
+preloadRoomAssets()
 
 // entering/leaving: the camera is leaning in to (or back from) the laptop, with the desktop on its screen
 // landing: welcome page over a third-person view of the room (scroll down for the simple version)
@@ -21,6 +43,7 @@ const Room = lazy(() => import('./room/Room'))
 type View = 'landing' | 'arriving' | 'room' | 'entering' | 'desktop' | 'leaving'
 
 const RESUME_URL = `${import.meta.env.BASE_URL}${profile.resume}`
+const SLOW_LOAD_MS = 4000
 
 function hasWebGL() {
   try {
@@ -168,6 +191,71 @@ function useLandingSnap(scroller: React.RefObject<HTMLDivElement | null>, active
   }, [scroller, active])
 }
 
+/** Reset the stage/welcome layers without touching the ink canvas (used mid-sweep under solid ink). */
+function clearLandingLayers(app: HTMLElement) {
+  const q = (sel: string) => app.querySelector<HTMLElement>(sel)
+  const stage = q('.stage')
+  if (stage) {
+    stage.style.transform = ''
+    stage.style.clipPath = ''
+  }
+  const dim = q('.landing-dim')
+  if (dim) dim.style.opacity = '0'
+  const welcome = q('.welcome')
+  if (welcome) welcome.style.opacity = '0'
+  const card = q('.welcome__card')
+  if (card) {
+    card.style.transform = ''
+    card.style.opacity = ''
+  }
+  const top = q('.cine-bar--top')
+  if (top) top.style.transform = ''
+  const bottom = q('.cine-bar--bottom')
+  if (bottom) bottom.style.opacity = ''
+  const corners = q('.frame-corners')
+  if (corners) corners.style.opacity = ''
+}
+
+/**
+ * Sweeps the halftone ink down over the simple version until the screen is solid blue (p = 0.55),
+ * swaps cleanly to the 3D room underneath, then drains the ink off the bottom (p = 0.55 → 0).
+ * Used when entering the room from deep inside the simple version so the page never visibly rewinds.
+ */
+function sweepInkToRoom(app: HTMLElement, onMidpoint: () => void, onDone: () => void) {
+  const ink = app.querySelector<HTMLCanvasElement>('.ink')
+  if (!ink || reducedMotion()) {
+    onMidpoint()
+    onDone()
+    return
+  }
+  const MID = 0.55
+  const IN_MS = 420
+  const OUT_MS = 500
+  const start = performance.now()
+  let swapped = false
+  const step = (now: number) => {
+    const elapsed = now - start
+    if (elapsed < IN_MS) {
+      const t = elapsed / IN_MS
+      const e = t * t * (3 - 2 * t)
+      drawInk(ink, 1 - (1 - MID) * e)
+      return void requestAnimationFrame(step)
+    }
+    if (!swapped) {
+      swapped = true
+      drawInk(ink, MID)
+      onMidpoint()
+    }
+    const outT = Math.min(1, (elapsed - IN_MS) / OUT_MS)
+    const e = 1 - Math.pow(1 - outT, 3)
+    drawInk(ink, MID * (1 - e))
+    if (outT < 1) return void requestAnimationFrame(step)
+    drawInk(ink, 0)
+    onDone()
+  }
+  requestAnimationFrame(step)
+}
+
 /** Landing → simple version hand-off at progress p (0..1). Compositor-only: transform + opacity. */
 function applyLandingProgress(app: HTMLElement, p: number) {
   const q = (sel: string) => app.querySelector<HTMLElement>(sel)
@@ -269,7 +357,7 @@ export default function App() {
     if (location.hash === '#room') return 'room' // skip the welcome page
     return 'landing'
   })
-  const [nightOverride, setNightOverride] = useState<boolean | null>(null)
+  const [night, setNight] = useState(false)
   // the room is drawn as a two-colour ink print by default; full colour is a switch away (remembered)
   const [ink, setInk] = useState(initialInk)
   useEffect(() => {
@@ -293,41 +381,160 @@ export default function App() {
   const [hintId, setHintId] = useState<string | null>(null)
   const [wrapOpen, setWrapOpen] = useState(false)
   const [roomReady, setRoomReady] = useState(false)
+  const [browsingSimple, setBrowsingSimple] = useState(() => location.hash === '#simple')
+  const [cameFromLoader, setCameFromLoader] = useState(false)
+  const [slowLoad, setSlowLoad] = useState(false)
+  const [loaderVisible, setLoaderVisible] = useState(() => location.hash !== '#simple' && location.hash !== '#laptop')
+  const [readyCue, setReadyCue] = useState<'hidden' | 'open' | 'closing'>('hidden')
+  const readyCueRef = useRef(readyCue)
+  readyCueRef.current = readyCue
+  const browsingSimpleRef = useRef(browsingSimple)
+  browsingSimpleRef.current = browsingSimple
+  const simpleScrollTopRef = useRef(0)
+  const inkSweepingRef = useRef(false)
   const [initialApp, setInitialApp] = useState<AppId | undefined>()
   const clock = useManilaClock()
   const weather = useManilaWeather()
-  const night = nightOverride ?? isManilaNight(clock.now)
   const [cozyPick, setCozy] = useState(false)
   const cozy = night && cozyPick
   // landing page scroll: the simple version lives below the welcome screen
   const scroller = useRef<HTMLDivElement>(null)
-  const [wantSimple, setWantSimple] = useState(() => location.hash === '#simple')
+  const [wantSimple, setWantSimple] = useState(false)
   const appRef = useRef<HTMLDivElement>(null)
+  // Stay on the loading page until the room is actually ready, unless the viewer opts into the
+  // simple version (or opened #simple / #laptop directly).
+  const loaderBlocking = !roomReady && !browsingSimple && view !== 'desktop'
+  // Never mount the welcome landing page above the simple version while the room is still loading,
+  // so scrolling or tabbing up can't land on an unloaded welcome screen.
+  const showWelcome = roomReady || !browsingSimple
   // Opening shot: once the room has loaded, the camera starts square on to the monitor and pulls
   // slowly back out of the room to the welcome view (FirstPersonRig), then the title card comes in.
   // Only on a plain visit to the welcome screen.
   const [reveal, setReveal] = useState<'wait' | 'play' | 'done'>(() => {
-    const play = view === 'landing' && location.hash !== '#simple' && !reducedMotion()
+    const startSimple = location.hash === '#simple'
+    if (startSimple) landingMotion.paused = true
+    const play = view === 'landing' && !startSimple && !reducedMotion()
     landingMotion.opening = play
     return play ? 'wait' : 'done'
   })
   useEffect(() => {
     if (reveal !== 'wait') return
-    if (roomReady) return setReveal('play')
-    const id = setTimeout(() => setReveal('play'), 8000) // slow load: show the title card anyway
+    if (roomReady && !browsingSimple) setReveal('play')
+  }, [reveal, roomReady, browsingSimple])
+  // After SLOW_LOAD_MS on the loading screen, offer the simple version while keeping the room loading.
+  useEffect(() => {
+    if (!loaderBlocking) return
+    const id = window.setTimeout(() => setSlowLoad(true), SLOW_LOAD_MS)
     return () => clearTimeout(id)
-  }, [reveal, roomReady])
+  }, [loaderBlocking])
+  // Fade the loading overlay out once we're ready to show either the room or the simple version.
+  useEffect(() => {
+    if (loaderBlocking) {
+      setLoaderVisible(true)
+      return
+    }
+    if (!loaderVisible) return
+    if (reducedMotion()) {
+      setLoaderVisible(false)
+      return
+    }
+    const id = window.setTimeout(() => setLoaderVisible(false), 320)
+    return () => clearTimeout(id)
+  }, [loaderBlocking, loaderVisible])
+  // When the room finishes loading while the viewer is browsing the simple version after leaving
+  // the loader, play the side animation inviting them into the room.
+  useEffect(() => {
+    if (roomReady && browsingSimple && cameFromLoader) {
+      setReadyCue('open')
+      setCameFromLoader(false)
+    }
+  }, [roomReady, browsingSimple, cameFromLoader])
+  // When the room finishes loading while the viewer is mid-read on the simple version, mount the
+  // welcome section back above #simple and offset scrollTop synchronously before paint (zero jump).
+  const welcomeMounted = useRef(showWelcome)
+  useLayoutEffect(() => {
+    const prev = welcomeMounted.current
+    welcomeMounted.current = showWelcome
+    if (!prev && showWelcome && view === 'landing') {
+      const el = scroller.current
+      const target = document.getElementById('simple')
+      const app = appRef.current
+      if (el && target) {
+        const prevBehavior = el.style.scrollBehavior
+        el.style.scrollBehavior = 'auto'
+        el.scrollTop = simpleScrollTopRef.current + target.offsetTop
+        el.style.scrollBehavior = prevBehavior
+      }
+      if (app) applyLandingProgress(app, 1)
+      setLandingPaused(true)
+    }
+  }, [showWelcome, view])
   // The 'play' class stays on while the welcome screen is up (taking it off would restart its fade-in);
   // once you leave, it goes, so coming back later doesn't replay the reveal.
   useEffect(() => {
     if (view !== 'landing') setReveal('done')
   }, [view])
-  useLandingSnap(scroller, view === 'landing')
-  useLandingTextEdge(view === 'landing' || view === 'arriving')
+  useLandingSnap(scroller, view === 'landing' && roomReady)
+  useLandingTextEdge(showWelcome && (view === 'landing' || view === 'arriving'))
   const scrollToSimple = () => {
     const el = scroller.current
     const target = document.getElementById('simple')
     if (el && target) glideTo(el, target.offsetTop)
+  }
+  const browseSimpleWhileLoading = () => {
+    simpleScrollTopRef.current = 0
+    landingMotion.opening = false
+    setLandingPaused(true)
+    setCameFromLoader(true)
+    setBrowsingSimple(true)
+    setReveal('done')
+    setView('landing')
+    setHash('#simple')
+  }
+  const dismissReadyCue = () => {
+    if (readyCueRef.current !== 'open') return
+    if (reducedMotion()) {
+      setReadyCue('hidden')
+      return
+    }
+    setReadyCue('closing')
+    window.setTimeout(() => setReadyCue((cur) => (cur === 'closing' ? 'hidden' : cur)), 240)
+  }
+  const enterRoomFromSimple = () => {
+    if (!roomReady || inkSweepingRef.current) return
+    setReadyCue('hidden')
+    setBrowsingSimple(false)
+    landingMotion.opening = false
+    const el = scroller.current
+    const app = appRef.current
+    if (!el || !app || reducedMotion()) {
+      if (el) el.scrollTop = 0
+      if (app) applyLandingProgress(app, 0)
+      setLandingPaused(false)
+      setView('arriving')
+      return
+    }
+    const simpleTop = document.getElementById('simple')?.offsetTop ?? el.clientHeight
+    if (el.scrollTop <= simpleTop + 24) {
+      glideTo(el, 0, () => setView('arriving'))
+      return
+    }
+    inkSweepingRef.current = true
+    sweepInkToRoom(
+      app,
+      () => {
+        const prevBehavior = el.style.scrollBehavior
+        el.style.scrollBehavior = 'auto'
+        el.scrollTop = 0
+        el.style.scrollBehavior = prevBehavior
+        clearLandingLayers(app)
+        setLandingPaused(false)
+        setView('arriving')
+      },
+      () => {
+        inkSweepingRef.current = false
+      },
+    )
   }
 
 
@@ -361,15 +568,24 @@ export default function App() {
     const el = scroller.current
     const app = appRef.current
     if (!el || !app) return
+    if (!showWelcome) {
+      simpleScrollTopRef.current = el.scrollTop
+      return
+    }
+    if (inkSweepingRef.current) return
     const p = Math.min(1, Math.max(0, el.scrollTop / el.clientHeight))
     applyLandingProgress(app, p)
     // no React state here: re-rendering mid-scroll would hitch the animation
     setLandingPaused(p > 0.01 || gliding)
     setHash(p > 0.6 ? '#simple' : '')
+    if (p < 0.25) {
+      if (readyCueRef.current === 'open') setReadyCue('hidden')
+      if (browsingSimpleRef.current) setBrowsingSimple(false)
+    }
   }
   useEffect(() => {
     if (view === 'landing') return
-    if (appRef.current) applyLandingProgress(appRef.current, 0)
+    if (appRef.current && !inkSweepingRef.current) applyLandingProgress(appRef.current, 0)
     setLandingPaused(false)
   }, [view])
 
@@ -440,23 +656,7 @@ export default function App() {
   return (
     <div className={`app${night ? ' app--night' : ''}${reveal === 'done' ? '' : ` app--reveal-${reveal}`}`} ref={appRef}>
       <div className="stage">
-        <Suspense
-          fallback={
-            <div className="loading" role="status">
-              {/* the title card's print, while the room loads: KWARTO, a turning sparkle, halftone corners */}
-              <div className="halftone halftone--b loading__dots" aria-hidden />
-              <div className="halftone loading__dots loading__dots--bl" aria-hidden />
-              <div className="loading__mark welcome__title" aria-hidden>
-                <span data-t="Kwarto">Kwarto</span>
-              </div>
-              <div className="leader" aria-hidden>
-                <Sparkle base="leader__star" className="leader__star--big" />
-                <Sparkle base="leader__star" className="leader__star--small" />
-              </div>
-              <span className="loading__text">Setting up the room…</span>
-            </div>
-          }
-        >
+        <Suspense fallback={null}>
           <Room
             night={night}
             cozy={cozy}
@@ -464,7 +664,7 @@ export default function App() {
             onLamp={() => {
               // daytime: jump straight to a cozy night; at night: toggle the other lights
               if (!night) {
-                setNightOverride(true)
+                setNight(true)
                 setCozy(true)
               } else setCozy(!cozyPick)
             }}
@@ -485,7 +685,7 @@ export default function App() {
             onReady={() => setRoomReady(true)}
             onOpenCredentials={() => goToLaptop('credentials')}
             onToggleNight={() => {
-              setNightOverride(!night)
+              setNight(!night)
               setCozy(false)
             }}
             onExtra={setExtra}
@@ -503,64 +703,123 @@ export default function App() {
 
       {view === 'landing' && <div className="landing-dim" aria-hidden />}
       {(view === 'landing' || view === 'arriving') && (
-        <div className={`landing-scroll${view === 'arriving' ? ' landing--leaving' : ''}`} ref={scroller} onScroll={onLandingScroll}>
-        <section className="welcome" aria-label="Welcome">
-          <div className="halftone halftone--a" aria-hidden />
-          <div className="halftone halftone--b" aria-hidden />
-          <Sparkle base="twinkle" className="twinkle--a" />
-          <Sparkle base="twinkle" className="twinkle--b" />
-          <Sparkle base="twinkle" className="twinkle--c" />
-          <header className="cine-bar cine-bar--top">
-            <span className="cine-bar__name">{profile.name.replace(/ Jacob /, ' ')}</span>
-            <span className="cine-bar__right">
-              <LookToggle ink={ink} onChange={setInk} className="cine-bar__toggle" />
-              <span className="cine-bar__place">
-                Manila <Clock />
-              </span>
-            </span>
-          </header>
-          <div className="welcome__card">
-            <Poster />
-            <div className="welcome__text">
-            <h1 className="welcome__h1">I build the parts you don&rsquo;t see, and teach machines Filipino.</h1>
-            <ul className="tags" aria-label="Focus">
-              <li className="tag tag--solid">Backend</li>
-              <li className="tag">Databases</li>
-              <li className="tag">Filipino NLP</li>
-            </ul>
-            <p className="welcome__lede">
-              <i lang="tl">Kwarto</i> means room. This one&rsquo;s mine. Every object in it opens something: projects, papers, the films I won&rsquo;t stop recommending.
-            </p>
-            <div className="welcome__actions">
-              <button className="btn btn--enter" onClick={() => setView('arriving')}>
-                Take a look around <span aria-hidden>→</span>
-              </button>
-              {__HAS_RESUME__ && (
-                <a className="welcome__link" href={RESUME_URL} target="_blank" rel="noreferrer">
-                  Résumé (PDF)
-                </a>
-              )}
-            </div>
-            </div>
-          </div>
-          <footer className="cine-bar cine-bar--bottom">
-            <button className="welcome__more" onClick={scrollToSimple}>
-              CV <span aria-hidden>↓</span>
-            </button>
-          </footer>
-        </section>
-        <section id="simple" className="simple-section" aria-label="CV">
-          <Plain
-            webgl
-            onEnterRoom={() => {
-              if (scroller.current) glideTo(scroller.current, 0, () => setView('arriving'))
-              else setView('arriving')
-            }}
-          />
-        </section>
+        <div
+          className={`landing-scroll${view === 'arriving' ? ' landing--leaving' : ''}${loaderBlocking ? ' landing-scroll--locked' : ''}`}
+          ref={scroller}
+          onScroll={onLandingScroll}
+          aria-hidden={loaderBlocking || undefined}
+          inert={loaderBlocking}
+        >
+          {showWelcome && (
+            <section className="welcome" aria-label="Welcome">
+              <div className="halftone halftone--a" aria-hidden />
+              <div className="halftone halftone--b" aria-hidden />
+              <Sparkle base="twinkle" className="twinkle--a" />
+              <Sparkle base="twinkle" className="twinkle--b" />
+              <Sparkle base="twinkle" className="twinkle--c" />
+              <header className="cine-bar cine-bar--top">
+                <span className="cine-bar__name">{profile.name.replace(/ Jacob /, ' ')}</span>
+                <span className="cine-bar__right">
+                  <LookToggle ink={ink} onChange={setInk} className="cine-bar__toggle" />
+                  <span className="cine-bar__place">
+                    Manila <Clock />
+                  </span>
+                </span>
+              </header>
+              <div className="welcome__card">
+                <Poster />
+                <div className="welcome__text">
+                  <h1 className="welcome__h1">I build the parts you don&rsquo;t see, and teach machines Filipino.</h1>
+                  <ul className="tags" aria-label="Focus">
+                    <li className="tag tag--solid">Full-Stack</li>
+                    <li className="tag">Databases</li>
+                    <li className="tag">Filipino NLP</li>
+                  </ul>
+                  <p className="welcome__lede">
+                    <i lang="tl">Kwarto</i> means room. This one&rsquo;s mine. Every object in it opens something: projects, papers, the films I won&rsquo;t stop recommending.
+                  </p>
+                  <div className="welcome__actions">
+                    <button className="btn btn--enter" onClick={() => setView('arriving')}>
+                      Enter room <span aria-hidden>→</span>
+                    </button>
+                    <button className="btn--simple" onClick={scrollToSimple}>
+                      Simple version <span aria-hidden>↓</span>
+                    </button>
+                    {__HAS_RESUME__ && (
+                      <a className="welcome__link" href={RESUME_URL} target="_blank" rel="noreferrer">
+                        Résumé (PDF)
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </div>
+              <footer className="cine-bar cine-bar--bottom">
+                <button className="welcome__more" onClick={scrollToSimple}>
+                  <Sparkle base="welcome__more-star" className="welcome__more-star--icon" />
+                  <span>Scroll for CV &amp; projects</span>
+                  <span className="welcome__more-arrow" aria-hidden>↓</span>
+                </button>
+              </footer>
+            </section>
+          )}
+          <section id="simple" className="simple-section" aria-label="CV">
+            <Plain webgl roomReady={roomReady} onEnterRoom={enterRoomFromSimple} />
+          </section>
         </div>
       )}
       {(view === 'landing' || view === 'arriving') && <canvas className="ink" aria-hidden />}
+
+      {view === 'landing' && roomReady && readyCue !== 'hidden' && (
+        <aside
+          className={`room-cue${readyCue === 'closing' ? ' room-cue--leaving' : ''}`}
+          role="region"
+          aria-label="3D room ready"
+          aria-live="polite"
+        >
+          <div className="room-cue__fringe" aria-hidden />
+          <div className="room-cue__card">
+            <button className="room-cue__enter" onClick={enterRoomFromSimple}>
+              <span className="room-cue__emblem" aria-hidden>
+                <Sparkle base="room-cue__star" className="room-cue__star--big" />
+                <Sparkle base="room-cue__star" className="room-cue__star--small" />
+              </span>
+              <span className="room-cue__copy">
+                <span className="room-cue__title">The room is ready</span>
+                <span className="room-cue__action">
+                  Enter the room <span className="room-cue__arrow" aria-hidden>→</span>
+                </span>
+              </span>
+            </button>
+            <button className="room-cue__close" onClick={dismissReadyCue} aria-label="Dismiss room ready notice">
+              ×
+            </button>
+          </div>
+        </aside>
+      )}
+
+      {loaderVisible && (
+        <div className={`loading${loaderBlocking ? '' : ' loading--leaving'}`} role="status" aria-live="polite">
+          {/* the title card's print, while the room loads: KWARTO, a turning sparkle, halftone corners */}
+          <div className="halftone halftone--b loading__dots" aria-hidden />
+          <div className="halftone loading__dots loading__dots--bl" aria-hidden />
+          <div className="loading__mark welcome__title" aria-hidden>
+            <span data-t="Kwarto">Kwarto</span>
+          </div>
+          <div className="leader" aria-hidden>
+            <Sparkle base="leader__star" className="leader__star--big" />
+            <Sparkle base="leader__star" className="leader__star--small" />
+          </div>
+          <span className="loading__text">Setting up the room…</span>
+          {slowLoad && (
+            <div className="loading__slow">
+              <p className="loading__slow-note">Taking a moment on this connection.</p>
+              <button className="loading__simple-btn" onClick={browseSimpleWhileLoading}>
+                Browse the simple version <span aria-hidden>→</span>
+              </button>
+            </div>
+          )}
+        </div>
+      )}
 
       {view === 'room' && (
         <>

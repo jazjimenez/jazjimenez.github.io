@@ -1,5 +1,7 @@
 import { credentials, education, experience, letterboxd, papers, profile, projects, skills } from '../data/content'
 import { isPublicProject, pub, pubList, realEmail, realLink, shortUrl, telHref } from '../data/publish'
+import { useEdgeTelemetry } from '../hooks/useEdgeTelemetry'
+import { Sparkle } from '../Poster'
 
 const RESUME_URL = `${import.meta.env.BASE_URL}${profile.resume}`
 
@@ -9,7 +11,7 @@ const RESUME_URL = `${import.meta.env.BASE_URL}${profile.resume}`
  * addresses written out as text. It is also pre-rendered into index.html at build time
  * (scripts/prerender.mjs), so it can be read without running any JavaScript.
  */
-export default function Plain({ onEnterRoom, webgl }: { onEnterRoom: () => void; webgl: boolean }) {
+export default function Plain({ onEnterRoom, webgl, roomReady = true }: { onEnterRoom: () => void; webgl: boolean; roomReady?: boolean }) {
   const email = realEmail(profile.email)
   const links = profile.links.filter(realLink)
   const lookingFor = pub(profile.lookingFor)
@@ -18,6 +20,7 @@ export default function Plain({ onEnterRoom, webgl }: { onEnterRoom: () => void;
   // With WebGL the landing page's "Kwarto ni Jaztin" is the page's h1 and this is a section of it;
   // on its own (no WebGL, or the pre-rendered HTML crawlers read) the name is the h1.
   const Name = webgl ? 'h2' : 'h1'
+  const { data: edge, tracing, trace } = useEdgeTelemetry()
 
   return (
     <main className="sv" aria-label={`${profile.name}: profile`}>
@@ -27,11 +30,17 @@ export default function Plain({ onEnterRoom, webgl }: { onEnterRoom: () => void;
             <i lang="tl">Kwarto ni Jaztin</i>
             <span className="sv-top__sub"> · CV</span>
           </span>
-          {webgl && (
-            <button className="sv-room" onClick={onEnterRoom}>
-              Enter the room <span aria-hidden>→</span>
-            </button>
-          )}
+          {webgl &&
+            (roomReady ? (
+              <button className="sv-room" onClick={onEnterRoom}>
+                Enter the room <span aria-hidden>→</span>
+              </button>
+            ) : (
+              <span className="sv-loading" role="status" aria-live="polite">
+                <Sparkle base="sv-loading__star" className="sv-loading__star--spin" />
+                Setting up the room…
+              </span>
+            ))}
         </div>
         <Name className="sv-name">{profile.name}</Name>
         <p className="sv-role">{profile.headline}</p>
@@ -264,12 +273,36 @@ export default function Plain({ onEnterRoom, webgl }: { onEnterRoom: () => void;
       </section>
 
       <footer className="sv-foot">
+        {edge && (
+          <div className="sv-edge" aria-live="polite">
+            <span className="sv-edge__dot" aria-hidden />
+            <span>
+              <strong>{edge.visits !== null ? edge.visits.toLocaleString() : '—'}</strong> visits
+            </span>
+            <span aria-hidden>·</span>
+            <span>
+              Edge <strong>{edge.colo}</strong>
+              {edge.city || edge.country ? ` (${[edge.city, edge.country].filter(Boolean).join(', ')})` : ''}
+            </span>
+            {edge.r2Ms !== null && edge.d1Ms !== null && (
+              <>
+                <span aria-hidden>·</span>
+                <span>
+                  R2 {edge.r2Ms}ms · D1 {edge.d1Ms}ms · RTT {edge.roundTripMs}ms
+                </span>
+              </>
+            )}
+            <button type="button" className="sv-edge__btn" onClick={trace} disabled={tracing}>
+              {tracing ? 'Tracing…' : 'Trace again ↻'}
+            </button>
+          </div>
+        )}
         <p>
           Plain-text versions of this page, for screen readers and AI tools: <a href={`${import.meta.env.BASE_URL}profile.md`}>profile.md</a> ·{' '}
           <a href={`${import.meta.env.BASE_URL}llms.txt`}>llms.txt</a>
         </p>
         <p>
-          {profile.name} · {shortUrl(profile.siteUrl)}
+          {profile.name} · {shortUrl(profile.siteUrl)} · Served on Cloudflare R2 + Workers + D1
         </p>
       </footer>
     </main>

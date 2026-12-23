@@ -25,7 +25,7 @@ function Badge() {
       <g className="poster__badge-spin">
         <text className="poster__badge-text">
           <textPath href="#badge-rim" textLength="462">
-            Backend · Databases · Filipino NLP ·
+            Full-Stack · Databases · Filipino NLP ·
           </textPath>
         </text>
       </g>

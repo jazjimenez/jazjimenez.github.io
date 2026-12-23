@@ -7,3 +7,14 @@ blender/__pycache__/
 .playwright-mcp/
 .taste-skill/
 site/.taste-skill/
+.wrangler/
+.dev.vars
+infra/.terraform/
+infra/.terraform.lock.hcl
+infra/*.tfstate
+infra/*.tfstate.*
+infra/terraform.tfvars
+infra/*.tfvars.json
+infra/backend.hcl
+infra/backend.ci.hcl
+worker/wrangler.ci.toml

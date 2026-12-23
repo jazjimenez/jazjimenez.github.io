@@ -40,3 +40,15 @@ Everything you'd want to change lives in **`site/src/data/content.ts`**: your bi
 1. Push this folder to a GitHub repo (name it `<username>.github.io` for a root URL, or anything else for `<username>.github.io/<repo>/`).
 2. In the repo, go to **Settings → Pages → Source** and pick **GitHub Actions**.
 3. Every push to `main` builds and publishes the site automatically (`.github/workflows/deploy.yml`).
+
+## Deploy to Cloudflare (R2 + Edge Cache + Worker + D1 + Terraform)
+
+The same Vite + Three.js build also deploys to Cloudflare at **$0/month** via `.github/workflows/cloudflare.yml`:
+
+- **Storage + CDN:** `site/dist/` is uploaded to **Cloudflare R2** (`scripts/upload-r2.mjs`) and served by a **Cloudflare Worker** (`worker/src/index.js`) through Cloudflare's Edge Cache (`caches.default`) with `X-Edge-Cache` / `X-Edge-Colo` headers.
+- **Serverless Visitor Counter & Live Edge Inspector:** backed by **Cloudflare D1** SQLite (`worker/migrations/0001_init.sql`) powering `/api/visits`, `/api/edge`, `/api/badge.svg`, and `/api/health` — wired into the CV footer and the desktop Terminal (`edge` command).
+- **Infrastructure as Code:** Terraform (`infra/`, `cloudflare/cloudflare ~> 5.0`) provisions R2, D1, the Worker + bindings, and `*.workers.dev` (or an optional custom domain) with R2-backed remote state.
+
+Add these **Settings → Secrets and variables → Actions** values on `jazjimenez/jazjimenez.github.io`:
+- **Secrets:** `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`
+- **Variables:** `TF_STATE_BUCKET` (`jazjimenez-tfstate`), optional `SITE_URL`, `CUSTOM_DOMAIN`, `CLOUDFLARE_ZONE_ID`

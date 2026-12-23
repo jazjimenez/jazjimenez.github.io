@@ -1,7 +1,8 @@
 import { useFrame, useLoader, useThree } from '@react-three/fiber'
 import { useCursor, useGLTF } from '@react-three/drei'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { liveCorkboard, livePoster, onLiveTextureChange } from './liveTextures'
 import { focusTargets, type ScreenId, screens } from './screenPortal'
 import { codeEditorTexture, monitorTexture, outsideTexture } from './textures'
@@ -19,6 +20,20 @@ export const BAKED_GLB = `${BASE}room/room_baked.glb`
 const LIGHTMAP_DAY = `${BASE}room/lightmap_day.webp`
 const LIGHTMAP_NIGHT = `${BASE}room/lightmap_night.webp`
 const LIGHTMAP_COZY = `${BASE}room/lightmap_cozy.webp`
+
+function configureLightmap(t: THREE.Texture) {
+  t.flipY = false // glTF UV convention
+  t.colorSpace = THREE.SRGBColorSpace
+  t.channel = 1 // TEXCOORD_1 = lightmap UVs
+  // Mipmaps + anisotropic filtering: without them, small far-away surfaces (books, window grid)
+  // pick lightmap texels almost at random and sparkle as the view moves. The bake leaves wide
+  // padding around each atlas island, so the smaller mip levels don't bleed between islands.
+  t.generateMipmaps = true
+  t.minFilter = THREE.LinearMipmapLinearFilter
+  t.magFilter = THREE.LinearFilter
+  t.anisotropy = 8
+  return t
+}
 
 // On-screen brightness of the baked light, like a camera's exposure for the interior.
 // Lightmaps are stored normalized (1.0 ≈ the brightest interior light), so these are relative gains.
@@ -51,6 +66,8 @@ type Props = {
   cutaway: boolean
   /** Ink mode (?ink): drop the colour textures so only the baked light is left to print as halftone. */
   ink?: boolean
+  /** Called once the GLB, lightmaps and shaders are compiled and ready to draw. */
+  onReady?: () => void
 }
 
 /** Name of the nearest clk_* ancestor, i.e. which interactive object was hit. */
@@ -60,25 +77,24 @@ function clickId(o: THREE.Object3D | null): string | null {
 }
 const tagged = (o: THREE.Object3D, prefix: string) => o.name.startsWith(prefix) || !!o.parent?.name.startsWith(prefix)
 
-export default function BakedScene({ night, cozy, rainy, playing, clickables, cutaway, ink = false }: Props) {
+export default function BakedScene({ night, cozy, rainy, playing, clickables, cutaway, ink = false, onReady }: Props) {
   const invalidate = useThree((s) => s.invalidate)
-  const gltf = useGLTF(BAKED_GLB)
-  const [dayMap, nightMap, cozyMap] = useLoader(THREE.TextureLoader, [LIGHTMAP_DAY, LIGHTMAP_NIGHT, LIGHTMAP_COZY])
+  const gl = useThree((s) => s.gl)
+  const camera = useThree((s) => s.camera)
+  const gltf = useGLTF(BAKED_GLB, true, true, (loader) => {
+    loader.setMeshoptDecoder(MeshoptDecoder)
+  })
+  // Block first paint only on the daytime lightmap; night/cozy lightmaps stream in lazily afterwards.
+  const dayMap = useLoader(THREE.TextureLoader, LIGHTMAP_DAY)
+  const [nightMap, setNightMap] = useState<THREE.Texture | null>(null)
+  const [cozyMap, setCozyMap] = useState<THREE.Texture | null>(null)
+  const readyCb = useRef(onReady)
+  readyCb.current = onReady
+  const readyFired = useRef(false)
 
   // One-time material conversion: original texture/colour + baked lightmap (2nd UV set).
   const scene = useMemo(() => {
-    for (const t of [dayMap, nightMap, cozyMap]) {
-      t.flipY = false // glTF UV convention
-      t.colorSpace = THREE.SRGBColorSpace
-      t.channel = 1 // TEXCOORD_1 = lightmap UVs
-      // Mipmaps + anisotropic filtering: without them, small far-away surfaces (books, window grid)
-      // pick lightmap texels almost at random and sparkle as the view moves. The bake leaves wide
-      // padding around each atlas island, so the smaller mip levels don't bleed between islands.
-      t.generateMipmaps = true
-      t.minFilter = THREE.LinearMipmapLinearFilter
-      t.magFilter = THREE.LinearFilter
-      t.anisotropy = 8
-    }
+    configureLightmap(dayMap)
     const baked: (THREE.MeshBasicMaterial | THREE.MeshStandardMaterial)[] = []
     // textured surfaces that ink mode flattens to plain white (cut-outs and live pictures keep theirs)
     const flat: { m: THREE.MeshBasicMaterial | THREE.MeshStandardMaterial; map: THREE.Texture | null; color: THREE.Color }[] = []
@@ -181,13 +197,44 @@ export default function BakedScene({ night, cozy, rainy, playing, clickables, cu
     if (nodes.clk_baybayin) nodes.clk_baybayin.visible = false
     focusTargets.certs.mesh = nodes.clk_credentials ?? null
     return { baked, flat, emitters, outside: outside as THREE.Mesh | null, nodes, cutawayTrim, screenMats }
-  }, [gltf, dayMap, nightMap, cozyMap])
+  }, [gltf, dayMap])
+
+  // Prefetch night & cozy lightmaps after initial load (or immediately if the user toggles night early).
+  useEffect(() => {
+    let active = true
+    let timer = 0
+    const loader = new THREE.TextureLoader()
+    const loadExtras = () => {
+      if (!nightMap) {
+        loader.load(LIGHTMAP_NIGHT, (t) => {
+          if (!active) return void t.dispose()
+          configureLightmap(t)
+          gl.initTexture(t)
+          setNightMap(t)
+        })
+      }
+      if (!cozyMap) {
+        loader.load(LIGHTMAP_COZY, (t) => {
+          if (!active) return void t.dispose()
+          configureLightmap(t)
+          gl.initTexture(t)
+          setCozyMap(t)
+        })
+      }
+    }
+    if (night) loadExtras()
+    else timer = window.setTimeout(loadExtras, 1800)
+    return () => {
+      active = false
+      clearTimeout(timer)
+    }
+  }, [night, nightMap, cozyMap, gl])
 
   // Day / night / rain: swap the lightmap, light up the emitters, change the view outside.
   const outsideTex = useMemo(() => outsideTexture(night, rainy), [night, rainy])
   useEffect(() => {
     const mode = !night ? 'day' : cozy ? 'cozy' : 'night'
-    const map = mode === 'day' ? dayMap : mode === 'cozy' ? cozyMap : nightMap
+    const map = mode === 'day' ? dayMap : mode === 'cozy' ? (cozyMap ?? nightMap ?? dayMap) : (nightMap ?? dayMap)
     // ×π: three.js divides lightmap irradiance by π for Lambertian surfaces
     const k = (mode === 'day' ? EXPOSURE.day * (rainy ? 0.7 : 1) : EXPOSURE[mode]) * Math.PI
     for (const m of scene.baked) {
@@ -219,11 +266,7 @@ export default function BakedScene({ night, cozy, rainy, playing, clickables, cu
     invalidate()
   }, [ink, scene, invalidate])
 
-  // Pre-warm the GPU: upload every texture (all three lightmaps included) and compile every shader
-  // up front. Otherwise each is uploaded the first time it comes into view, and the first turn
-  // toward a new part of the room, or the first day/night switch, stutters.
-  const gl = useThree((s) => s.gl)
-  const camera = useThree((s) => s.camera)
+  // Pre-warm the GPU: upload the daytime lightmap and mesh textures and compile every shader up front.
   useEffect(() => {
     const seen = new Set<THREE.Texture>()
     const add = (t: THREE.Texture | null | undefined) => {
@@ -232,7 +275,7 @@ export default function BakedScene({ night, cozy, rainy, playing, clickables, cu
         gl.initTexture(t)
       }
     }
-    for (const t of [dayMap, nightMap, cozyMap]) add(t)
+    add(dayMap)
     gltf.scene.traverse((o) => {
       const mats = (o as THREE.Mesh).material
       for (const mat of Array.isArray(mats) ? mats : mats ? [mats] : []) {
@@ -249,13 +292,30 @@ export default function BakedScene({ night, cozy, rainy, playing, clickables, cu
         o.visible = true
       }
     })
+    let cancelled = false
+    let raf = 0
+    const signalReady = () => {
+      if (cancelled || readyFired.current) return
+      readyFired.current = true
+      readyCb.current?.()
+    }
+    const safety = window.setTimeout(signalReady, 2500)
     gl.compileAsync(gltf.scene, camera)
       .catch(() => {})
       .finally(() => {
         hidden.forEach((o) => (o.visible = false))
         invalidate()
+        raf = requestAnimationFrame(() => {
+          clearTimeout(safety)
+          signalReady()
+        })
       })
-  }, [gl, camera, gltf, dayMap, nightMap, cozyMap, invalidate])
+    return () => {
+      cancelled = true
+      clearTimeout(safety)
+      cancelAnimationFrame(raf)
+    }
+  }, [gl, camera, gltf, dayMap, invalidate])
 
   // posters / corkboard photos arrive after load: redraw once they do
   useEffect(() => onLiveTextureChange(invalidate), [invalidate])

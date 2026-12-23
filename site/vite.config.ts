@@ -30,8 +30,11 @@ function saveEndpoint(): Plugin {
 export default defineConfig({
   base: './',
   plugins: [react(), saveEndpoint()],
-  // Resume links only show once site/public/resume.pdf exists, so visitors never hit a dead link.
-  define: { __HAS_RESUME__: JSON.stringify(existsSync(resolve(__dirname, 'public/resume.pdf'))) },
+  // Resume links and baked-room detection are resolved at build/dev start so visitors never pay an extra HEAD round-trip.
+  define: {
+    __HAS_RESUME__: JSON.stringify(existsSync(resolve(__dirname, 'public/resume.pdf'))),
+    __HAS_BAKED__: JSON.stringify(existsSync(resolve(__dirname, 'public/room/room_baked.glb'))),
+  },
   // The 3D room (three.js + post-processing incl. SMAA) is one lazily loaded ~1.4 MB chunk (~455 kB gzipped); that is expected.
   build: { chunkSizeWarningLimit: 1500 },
 })

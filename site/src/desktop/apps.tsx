@@ -4,6 +4,7 @@ import { EXAMPLE_WORDS, lookup, type Trace } from '../data/tagabaybay'
 import type { OpenApp } from './Desktop'
 import { AppIcon } from './icons'
 import { pub, pubList, realEmail, realLink, telHref } from '../data/publish'
+import { fetchEdgeTelemetry } from '../hooks/useEdgeTelemetry'
 
 const RESUME_URL = `${import.meta.env.BASE_URL}${profile.resume}`
 
@@ -354,6 +355,7 @@ const HELP = `available commands:
   ls                list projects
   open <project>    open a project (e.g. open tagabaybay)
   nativize <word>   run TagaBaybay on a word (e.g. nativize computer)
+  edge              trace live Cloudflare Worker, R2 & D1 telemetry
   cat about         read about me
   resume            open my resume
   contact           how to reach me
@@ -433,13 +435,32 @@ export function TerminalApp({ open, onExit }: { open: OpenApp; onExit: () => voi
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    if (value.trim().toLowerCase() === 'clear') {
+    const trimmed = value.trim()
+    const lower = trimmed.toLowerCase()
+    if (lower === 'clear') {
       setLines([])
+    } else if (lower === 'edge' || lower === 'visits') {
+      setLines((ls) => [...ls, { kind: 'in', text: value }, { kind: 'out', text: 'tracing Cloudflare Edge → R2 / D1…' }])
+      fetchEdgeTelemetry()
+        .then((t) => {
+          const loc = [t.city, t.country].filter(Boolean).join(', ')
+          const out = [
+            `edge pop    ${t.colo}${loc ? ` (${loc})` : ''} · ${t.protocol}${t.tls ? ` · ${t.tls}` : ''}`,
+            `r2 origin   ${t.r2Ready ? 'ok' : 'empty'}${t.r2Ms !== null ? ` (${t.r2Ms} ms)` : ''}`,
+            `d1 sqlite   ${t.visits !== null ? `${t.visits.toLocaleString()} visits` : 'n/a'}${t.d1Ms !== null ? ` (${t.d1Ms} ms)` : ''}`,
+            `round-trip  ${t.roundTripMs} ms`,
+            `stack       ${t.stack}`,
+          ].join('\n')
+          setLines((ls) => [...ls, { kind: 'out', text: out }])
+        })
+        .catch(() => {
+          setLines((ls) => [...ls, { kind: 'err', text: 'edge: telemetry endpoint unreachable' }])
+        })
     } else {
       const out = exec(value) // run outside the state updater: commands may open windows
       setLines((ls) => [...ls, { kind: 'in', text: value }, ...out])
     }
-    if (value.trim()) setHistory((h) => [value, ...h])
+    if (trimmed) setHistory((h) => [value, ...h])
     setHIdx(-1)
     setValue('')
   }

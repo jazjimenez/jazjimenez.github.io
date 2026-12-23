@@ -87,6 +87,7 @@ export default function FirstPersonRig({
   const pointer = useRef({ x: 0, y: 0, overCanvas: false, edgeSince: 0, edgeFired: false })
   const swipe = useRef<{ x: number; done: boolean } | null>(null)
   const landingTime = useRef(0)
+  const hasLandingPose = useRef(false)
   const opening = useRef({ t: -1, fromPos: new THREE.Vector3(), fromLook: new THREE.Vector3() })
   const pitchOffset = useRef(0)
   const lean = useRef({ t: 0, done: false, haveSeat: false })
@@ -134,6 +135,13 @@ export default function FirstPersonRig({
   useEffect(() => {
     if (intro !== 'landing') landingMotion.opening = false
     if (intro === 'arriving') {
+      // If we flew in straight from the simple version before a landing frame ever drew, start
+      // from the outside dollhouse pose rather than the canvas's initial chair position.
+      if (!hasLandingPose.current) {
+        camera.position.copy(landingPose())
+        camera.lookAt(LANDING_TARGET)
+        lensShift(1)
+      }
       // fly in from exactly where the camera is (mid-drift), so there's no jump
       arrive.current.fromPos.copy(camera.position)
       arrive.current.fromQ.copy(camera.quaternion)
@@ -355,6 +363,7 @@ export default function FirstPersonRig({
       tmp.look.y += Math.sin(t * 0.23) * 0.15
       camera.position.copy(tmp.look)
       camera.lookAt(LANDING_TARGET)
+      hasLandingPose.current = true
       // Opening shot: from square on to the monitor, pull back to exactly the pose the drift starts at.
       if (landingMotion.opening && !calm) {
         const o = opening.current
