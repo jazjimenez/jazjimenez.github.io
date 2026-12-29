@@ -79,10 +79,27 @@ export function laptopScreenTexture() {
   })
 }
 
-/** A made-up film poster. */
+let grainTile: HTMLCanvasElement | null = null
+function getGrainTile() {
+  if (grainTile) return grainTile
+  const t = document.createElement('canvas')
+  t.width = 128
+  t.height = 128
+  const g = t.getContext('2d')!
+  const r = rand(110)
+  for (let i = 0; i < 380; i++) {
+    const v = r() > 0.5 ? 255 : 0
+    g.fillStyle = `rgba(${v},${v},${v},${0.03 + r() * 0.04})`
+    g.fillRect(r() * 128, r() * 128, 1.5, 1.5)
+  }
+  grainTile = t
+  return t
+}
+
 /** A typographic film poster (my own design — title, year, colour mood; no official artwork). */
 export function posterTexture(title: string, year: number, top: string, bottom: string, accent: string, seed = 1) {
-  return canvasTexture(512, 768, (g) => {
+  return canvasTexture(256, 384, (g) => {
+    g.scale(0.5, 0.5)
     const r = rand(seed * 97 + 13)
     const grad = g.createLinearGradient(0, 0, 0, 768)
     grad.addColorStop(0, top)
@@ -98,11 +115,11 @@ export function posterTexture(title: string, year: number, top: string, bottom: 
     g.globalAlpha = 0.35
     g.fillRect(48, 470, 416, 2)
     g.globalAlpha = 1
-    // film grain
-    for (let i = 0; i < 9000; i++) {
-      const v = r() > 0.5 ? 255 : 0
-      g.fillStyle = `rgba(${v},${v},${v},${0.03 + r() * 0.04})`
-      g.fillRect(r() * 512, r() * 768, 1.5, 1.5)
+    // film grain via reusable tiled pattern (avoids 9,000 fillRects per poster)
+    const pat = g.createPattern(getGrainTile(), 'repeat')
+    if (pat) {
+      g.fillStyle = pat
+      g.fillRect(0, 0, 512, 768)
     }
     g.fillStyle = accent
     g.textAlign = 'left'
@@ -343,7 +360,8 @@ export function plasterTexture(base: string) {
 
 /** What you see through the window: Manila rooftops, power lines, sky. */
 export function outsideTexture(night: boolean, rainy: boolean) {
-  return canvasTexture(1024, 512, (g) => {
+  return canvasTexture(768, 384, (g) => {
+    g.scale(0.75, 0.75)
     const r = rand(41)
     const sky = g.createLinearGradient(0, 0, 0, 512)
     if (night) {
@@ -507,7 +525,8 @@ export function normalMapFor(src: THREE.Texture, strength = 2) {
 /** The MacBook's screen: a dark code editor with a SQL query open. */
 /** The MacBook = the Lab: TagaBaybay running in a terminal, respelling English loanwords. */
 export function codeEditorTexture() {
-  return canvasTexture(1024, 640, (g) => {
+  return canvasTexture(768, 480, (g) => {
+    g.scale(0.75, 0.75)
     g.fillStyle = '#0f1416'
     g.fillRect(0, 0, 1024, 640)
     // title bar
@@ -632,11 +651,19 @@ export function monitorTexture() {
     g.font = '500 16px "JetBrains Mono", monospace'
     g.fillText('CLICK TO OPEN MY WORK — PROJECTS · RÉSUMÉ · CREDENTIALS', 28, 548)
   }
-  const tex = canvasTexture(1024, 576, draw)
+  const tex = canvasTexture(768, 432, (g) => {
+    g.save()
+    g.scale(0.75, 0.75)
+    draw(g)
+    g.restore()
+  })
   document.fonts?.load('500 19px "JetBrains Mono"').then(() => {
     const g = (tex.image as HTMLCanvasElement).getContext('2d')
     if (!g) return
+    g.save()
+    g.scale(0.75, 0.75)
     draw(g)
+    g.restore()
     tex.needsUpdate = true
   })
   return tex

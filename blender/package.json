@@ -1,0 +1,20 @@
+{
+  "name": "kwarto-glb-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "fetch-assets": "node run_blender.mjs fetch-assets",
+    "bake-preview": "node run_blender.mjs bake-preview",
+    "bake-full": "node run_blender.mjs bake-full",
+    "bake-textures": "node bake_textures.mjs",
+    "optimize": "node optimize_glb.mjs",
+    "bake-all": "node bake_textures.mjs && node optimize_glb.mjs"
+  },
+  "dependencies": {
+    "@gltf-transform/core": "^4.1.0",
+    "@gltf-transform/extensions": "^4.1.0",
+    "@gltf-transform/functions": "^4.1.0",
+    "meshoptimizer": "^0.22.0",
+    "sharp": "^0.35.6"
+  }
+}

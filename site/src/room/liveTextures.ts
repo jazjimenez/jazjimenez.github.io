@@ -42,6 +42,7 @@ export function livePoster(i: number): THREE.Texture {
 
 export const CORK = { w: 1.0, h: 0.7 } // metres
 const PX = { w: 1600, h: 1120 }
+const CORK_SCALE = 0.64 // 1024×717 canvas — crisp on zoom, 2.4× fewer pixels to draw and upload
 
 function seeded(seed: number) {
   return () => {
@@ -110,32 +111,43 @@ function placeholderPhoto(g: CanvasRenderingContext2D, w: number, h: number, see
 }
 
 let corkTex: THREE.CanvasTexture | null = null
+let corkTile: HTMLCanvasElement | null = null
 const photoImages = new Map<string, HTMLImageElement>()
 
-function drawCork(c: HTMLCanvasElement) {
-  const g = c.getContext('2d')!
+/** Reusable 128×128 speckled cork tile — replaces 26,000 per-draw fillRect calls. */
+function getCorkTile() {
+  if (corkTile) return corkTile
+  const t = document.createElement('canvas')
+  t.width = 128
+  t.height = 128
+  const g = t.getContext('2d')!
   const r = seeded(17)
-  // cork
   g.fillStyle = '#b98a5c'
-  g.fillRect(0, 0, PX.w, PX.h)
-  for (let i = 0; i < 26000; i++) {
+  g.fillRect(0, 0, 128, 128)
+  for (let i = 0; i < 320; i++) {
     const v = r()
     g.fillStyle = v < 0.5 ? `rgba(90,55,25,${0.08 + r() * 0.18})` : `rgba(240,205,160,${0.06 + r() * 0.14})`
     const s = 1 + r() * 3.5
-    g.fillRect(r() * PX.w, r() * PX.h, s, s)
+    g.fillRect(r() * 128, r() * 128, s, s)
   }
+  corkTile = t
+  return t
+}
 
-  const shadow = () => {
-    g.shadowColor = 'rgba(0,0,0,.35)'
-    g.shadowBlur = 18
-    g.shadowOffsetX = 4
-    g.shadowOffsetY = 8
-  }
-  const noShadow = () => {
-    g.shadowColor = 'transparent'
-    g.shadowBlur = 0
-    g.shadowOffsetX = 0
-    g.shadowOffsetY = 0
+function drawCork(c: HTMLCanvasElement) {
+  const g = c.getContext('2d')!
+  g.save()
+  g.scale(CORK_SCALE, CORK_SCALE)
+  // cork background via fast tiled pattern
+  g.fillStyle = g.createPattern(getCorkTile(), 'repeat') ?? '#b98a5c'
+  g.fillRect(0, 0, PX.w, PX.h)
+
+  // Fast soft drop-shadow (two offset rects instead of expensive 18px Gaussian shadowBlur on 1600×1120)
+  const cardShadow = (x: number, y: number, w: number, h: number) => {
+    g.fillStyle = 'rgba(0,0,0,.12)'
+    g.fillRect(x + 8, y + 12, w + 4, h + 4)
+    g.fillStyle = 'rgba(0,0,0,.20)'
+    g.fillRect(x + 4, y + 7, w, h)
   }
 
   // polaroids
@@ -149,10 +161,9 @@ function drawCork(c: HTMLCanvasElement) {
     g.save()
     g.translate(x + 150, y + 175)
     g.rotate((rot * Math.PI) / 180)
-    shadow()
+    cardShadow(-150, -175, 300, 350)
     g.fillStyle = '#fbfaf5'
     g.fillRect(-150, -175, 300, 350)
-    noShadow()
     g.save()
     g.translate(-130, -155)
     const img = p.src ? photoImages.get(p.src) : undefined
@@ -187,10 +198,9 @@ function drawCork(c: HTMLCanvasElement) {
     g.save()
     g.translate(x + 125, y + 125)
     g.rotate((rot * Math.PI) / 180)
-    shadow()
+    cardShadow(-125, -125, 250, 250)
     g.fillStyle = n.color
     g.fillRect(-125, -125, 250, 250)
-    noShadow()
     g.fillStyle = 'rgba(0,0,0,.06)' // sticky strip
     g.fillRect(-125, -125, 250, 34)
     g.fillStyle = '#2a2724'
@@ -207,10 +217,9 @@ function drawCork(c: HTMLCanvasElement) {
   g.save()
   g.translate(1230 + 160, 860 + 70)
   g.rotate((-6 * Math.PI) / 180)
-  shadow()
+  cardShadow(-160, -70, 320, 140)
   g.fillStyle = '#f1e2c2'
   g.fillRect(-160, -70, 320, 140)
-  noShadow()
   g.strokeStyle = '#b5562f'
   g.setLineDash([6, 6])
   g.strokeRect(-148, -58, 296, 116)
@@ -225,14 +234,15 @@ function drawCork(c: HTMLCanvasElement) {
   g.fillText(`${fav.year} · seat 7F`, 0, 44)
   g.restore()
   pin(g, 1390, 806, '#d8443a')
+  g.restore()
 }
 
 /** The corkboard face, drawn from content.ts. Redraws once the handwriting font / photos load. */
 export function liveCorkboard(): THREE.CanvasTexture {
   if (corkTex) return corkTex
   const c = document.createElement('canvas')
-  c.width = PX.w
-  c.height = PX.h
+  c.width = Math.round(PX.w * CORK_SCALE)
+  c.height = Math.round(PX.h * CORK_SCALE)
   drawCork(c)
   corkTex = new THREE.CanvasTexture(c)
   corkTex.colorSpace = THREE.SRGBColorSpace

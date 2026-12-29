@@ -576,20 +576,22 @@ export function StandFan() {
   )
 }
 
-/** A pair of tsinelas (rubber flip-flops), kicked off a little apart. */
+/** A pair of classic Crocs clogs kicked off slightly apart beside the bed. */
 export function Tsinelas() {
-  const pair: [number, number, number][] = [[-0.06, 0, 0.1], [0.07, 0.04, -0.25]]
+  const pair: [number, number, number][] = [[-0.07, 0, 0.14], [0.08, 0.04, -0.22]]
   return (
     <group>
       {pair.map(([x, z, yaw], i) => (
         <group key={i} position={[x, 0, z]} rotation={[0, yaw, 0]}>
-          <RoundedBox args={[0.095, 0.016, 0.25]} radius={0.007} position={[0, 0.008, 0]} castShadow receiveShadow>
-            <meshStandardMaterial color="#2f4a6e" roughness={0.8} />
+          <RoundedBox args={[0.105, 0.028, 0.26]} radius={0.013} position={[0, 0.014, 0]} castShadow receiveShadow>
+            <meshStandardMaterial color="#dfe3e8" roughness={0.72} />
           </RoundedBox>
-          {/* the strap */}
-          <mesh position={[0, 0.016, 0.02]} rotation={[0, 0, 0]}>
-            <torusGeometry args={[0.045, 0.007, 6, 20, Math.PI]} />
-            <meshStandardMaterial color="#e9e2d4" roughness={0.6} />
+          <RoundedBox args={[0.10, 0.052, 0.145]} radius={0.024} position={[0, 0.036, 0.052]} castShadow receiveShadow>
+            <meshStandardMaterial color="#dfe3e8" roughness={0.72} />
+          </RoundedBox>
+          <mesh position={[0, 0.044, -0.05]} rotation={[Math.PI / 2.2, 0, 0]}>
+            <torusGeometry args={[0.052, 0.008, 6, 20, Math.PI]} />
+            <meshStandardMaterial color="#dfe3e8" roughness={0.7} />
           </mesh>
         </group>
       ))}

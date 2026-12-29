@@ -1,4 +1,4 @@
-import { useCursor } from '@react-three/drei'
+import { Environment, Lightformer, useCursor } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import * as THREE from 'three'
@@ -55,7 +55,18 @@ import { activeScreen, type ScreenId } from './screenPortal'
 import Shell from './Shell'
 import SunShafts from './SunShafts'
 import { clockFaceTexture } from './textures'
-import { EnvironmentLight, lampLabel, type RoomProps } from './Room'
+import { lampLabel, type RoomProps } from './Room'
+import { wasJustDragged } from './vantages'
+
+function EnvironmentLight({ night }: { night: boolean }) {
+  return (
+    <Environment resolution={64} environmentIntensity={night ? 0.12 : 0.8}>
+      <Lightformer form="rect" intensity={night ? 0.4 : 3} color={night ? '#5a6ab0' : '#fff4e0'} position={[-5, 2, -0.6]} rotation-y={Math.PI / 2} scale={[2, 1.4, 1]} />
+      <Lightformer form="rect" intensity={0.6} color="#f3e2c8" position={[0, 5, 0]} rotation-x={Math.PI / 2} scale={[6, 6, 1]} />
+      <Lightformer form="rect" intensity={0.35} color="#e8c9a0" position={[5, 1.5, 0]} rotation-y={-Math.PI / 2} scale={[6, 3, 1]} />
+    </Environment>
+  )
+}
 
 const GuideCtx = createContext<{ hintId: string | null; onDiscover: (id: string) => void }>({ hintId: null, onDiscover: () => {} })
 
@@ -91,7 +102,20 @@ function SceneObjects(p: RoomProps) {
   return (
     <>
       <Lights night={p.night} rainy={p.rainy} />
-      <FirstPersonRig mode={p.laptopMode} onEntered={p.onEnteredLaptop} onLeft={p.onLeftLaptop} look={p.look} onLookRequest={p.onLookRequest} intro={p.intro} onArrived={p.onArrived} focus={p.focus} />
+      <FirstPersonRig
+        mode={p.laptopMode}
+        onEntered={p.onEnteredLaptop}
+        onLeft={p.onLeftLaptop}
+        look={p.look}
+        onLookRequest={p.onLookRequest}
+        onSpotSelect={p.onSpotSelect}
+        onExplore={p.onExplore}
+        intro={p.intro}
+        onArrived={p.onArrived}
+        focus={p.focus}
+        inspectPose={p.inspectPose}
+        aim={p.aim}
+      />
 
       <Shell night={p.night} rainy={p.rainy} cutaway={p.intro !== 'done'} />
       <SunShafts strength={p.night ? 0 : p.rainy ? 0.3 : 1} />
@@ -356,6 +380,7 @@ function Clickable({
       }}
       onPointerOut={() => setHover(false)}
       onClick={(e) => {
+        if (wasJustDragged()) return
         e.stopPropagation()
         setHover(false)
         guide.onDiscover(id)

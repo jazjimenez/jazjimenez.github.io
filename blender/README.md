@@ -8,12 +8,15 @@ The room on the site is drawn with **lighting baked in Blender**: Cycles works o
 | --- | --- |
 | `room_source.glb` | The room exported from the live site (the source geometry). |
 | `bake_room.py` | Blender script: detailed models → rounded edges → lightmap UVs → Cycles bake (day + night) → denoise → export. |
+| `bake_textures.mjs` | Pre-bakes runtime canvases (corkboard, monitor/laptop screens, 4 outside window backdrops), fetches the 4 official TMDB film posters from `content.ts`, and converts the lightmaps + outside backdrops to Ink-only grayscale WebP. |
+| `optimize_glb.mjs` | Ink-only post-bake optimizer: drops all opaque color textures and vertex normals, bakes monochrome Ink luminance into `COLOR_0`, collapses matte/glossy buckets, packs alpha cutouts + posters into grayscale WebP atlases, embeds corkboard/screen WebPs, and re-encodes with 16-bit UV quantization + Meshopt. |
 | `models.py` | The detailed bed (cloth-simulated blanket), ergonomic office chair (see-through mesh back, padded seat and armrests, five-star base) and acoustic guitar on a stand, built procedurally. They replace the simple shapes from the site (`model_bed`, `model_chair`, `model_guitar`). |
-| `../site/public/room/room_baked.glb` | Room geometry + textures + a 2nd UV set for the lightmaps. |
+| `../site/public/room/room_baked.glb` | Room geometry + textures (including pre-baked corkboard, posters and screens) + a 2nd UV set for the lightmaps. |
+| `../site/public/room/outside_{day,day_rain,night,night_rain}.webp` | Pre-baked Manila window backdrops, loaded lazily once inside the room. |
 | `../site/public/room/lightmap_{day,night,cozy}.webp` | The baked light (WEBP keeps them small). |
 | `../site/public/room/lightmaps.json` | Brightness scale for each lightmap. |
 
-Not baked: the two screens, the movie posters and the corkboard (objects named `nobake_*`). Their pictures are drawn or loaded live in the browser, so changing posters or corkboard notes in `content.ts` never needs a re-bake. In Blender the screens still act as soft light sources at night (`screen_lights()`).
+The two screens, the movie posters, the corkboard and the outside window backdrop are pre-baked offline by `bake_textures.mjs` directly from `site/src/data/content.ts` (so editing posters, projects or corkboard notes only needs `npm run bake-all` in `blender/`, never a full Cycles re-bake). In Blender the screens still act as soft light sources at night (`screen_lights()`).
 
 If the files in `site/public/room/` are missing, the site falls back to the realtime-lit room automatically.
 
@@ -29,15 +32,28 @@ The room is still built in code (`site/src/room/*.tsx`). After changing furnitur
 
    This saves `blender/room_source.glb` (dev server only).
 
-2. **Bake** (about 2 hours on an M1, using its GPU; bakes day, night and cozy lighting):
+2. **Download Poly Haven models (once) & bake** (auto-detects GPU on `OPTIX`/`CUDA`/`HIP`/`ONEAPI`/`METAL`, or falls back to multi-core CPU; bakes day, night and cozy lighting):
 
    ```bash
-   /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python blender/bake_room.py -- --size 4096 --samples 320
+   cd blender && npm install && npm run fetch-assets
+   npm run bake-full
    ```
 
-   For a quick preview, use `--size 1024 --samples 48` (about 2 minutes).
+   For a fast verification preview (`1024px` / `48` samples into gitignored `blender/preview_bake/`, leaving production 4K lightmaps untouched):
 
-3. Reload the site.
+   ```bash
+   npm run bake-preview
+   ```
+
+3. **Pre-bake runtime textures & optimize the baked GLB** (pre-bakes corkboard/screens/posters/outside backdrops, merges static & `clk_*` meshes, packs non-repeating textures into WebP atlases, strips unused normal maps, and re-encodes with 16-bit UV quantization + Meshopt):
+
+   ```bash
+   npm run bake-all
+   ```
+
+   After editing only `content.ts` (posters, projects, corkboard notes/photos), re-run `npm run bake-all` in `blender/` — no Cycles re-bake needed.
+
+4. Reload the site.
 
 ## Tuning
 

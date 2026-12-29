@@ -3,16 +3,18 @@ import { reducedMotion } from './reducedMotion'
 import { letterboxd, papers, profile, roomExtras, TMDB_CREDIT } from './data/content'
 import { pub, pubList } from './data/publish'
 import Desktop, { type AppId } from './desktop/Desktop'
-import { Commentary, SCENES, ScenesSlate, useGuide, WrapCredits } from './guide'
+import { KwartoMap, MarginNote, SCENES, useGuide, WrapCredits } from './guide'
 import { landingMotion, setLandingPaused, setLandingTextRight } from './room/landingMotion'
 import { useManilaClock, useManilaWeather } from './hooks/useManila'
 import Plain from './plain/Plain'
 import Poster, { Sparkle } from './Poster'
 import CursorHalftone from './CursorHalftone'
 import { drawInk } from './inkTransition'
+import type { AimRequest } from './room/FirstPersonRig'
 import type { RoomExtraKey } from './room/Room'
 import type { FocusId, ScreenId } from './room/screenPortal'
 import { PORTAL_ID } from './room/portalId'
+import { DEFAULT_SPOT, DISCOVERABLES, INSPECT_POSES, SPOTS } from './room/vantages'
 
 const loadRoom = () => import('./room/Room')
 const Room = lazy(loadRoom)
@@ -316,8 +318,8 @@ function useLandingTextEdge(active: boolean) {
   }, [active])
 }
 
-/** The three places you can look from the chair, named like a shot list. */
-const SHOTS = ['Window', 'Desk', 'Shelf'] as const
+/** Physical vantage points in the room, in order from left to right + wide room overview. */
+const SHOTS = SPOTS.map((s) => s.label)
 
 /** Live Manila time, HH:MM. Updates its own text node, so it never re-renders the app. */
 function Clock() {
@@ -334,29 +336,6 @@ function Clock() {
   return <span ref={ref} className="tc" />
 }
 
-const LOOK_KEY = 'kwarto-look'
-
-/** Ink print unless the visitor switched to colour before. ?ink / ?colour in the URL win (for sharing either look). */
-function initialInk() {
-  const q = new URLSearchParams(location.search)
-  if (q.has('ink')) return true
-  if (q.has('colour') || q.has('color')) return false
-  try {
-    return localStorage.getItem(LOOK_KEY) !== 'colour'
-  } catch {
-    return true
-  }
-}
-
-/** Switches the room between the ink print and full colour. Names the look it switches to. */
-function LookToggle({ ink, onChange, className }: { ink: boolean; onChange: (ink: boolean) => void; className: string }) {
-  return (
-    <button className={className} onClick={() => onChange(!ink)} aria-label={ink ? 'Show the room in full colour' : 'Show the room as an ink print'}>
-      {ink ? 'Colour' : 'Ink'}
-    </button>
-  )
-}
-
 function setHash(hash: string) {
   if (location.hash !== hash) history.replaceState(null, '', hash || location.pathname + location.search)
 }
@@ -369,27 +348,36 @@ export default function App() {
     return 'landing'
   })
   const [night, setNight] = useState(false)
-  // the room is drawn as a two-colour ink print by default; full colour is a switch away (remembered)
-  const [ink, setInk] = useState(initialInk)
-  useEffect(() => {
-    try {
-      localStorage.setItem(LOOK_KEY, ink ? 'ink' : 'colour')
-    } catch {
-      /* private mode: just don't remember */
-    }
-  }, [ink])
-  const [look, setLook] = useState(1) // 0 left · 1 center (desk) · 2 right
-  const [focus, setFocus] = useState<FocusId | null>(null) // zoomed in on the corkboard
-  const turn = (dir: -1 | 1) => {
-    if (!focus) setLook((l) => Math.min(2, Math.max(0, l + dir)))
-  }
+  const [look, setLook] = useState(DEFAULT_SPOT) // 0 Window · 1 Desk · 2 Wall · 3 Room
+  const [focus, setFocus] = useState<FocusId | null>(null) // zoomed in on corkboard or certs
   const [extra, setExtra] = useState<RoomExtraKey | null>(null)
+  const [aim, setAim] = useState<AimRequest | null>(null)
+  const [pinging, setPinging] = useState(false)
+  const pingTimerRef = useRef<number | null>(null)
+  const turn = (dir: -1 | 1) => {
+    if (!focus && !extra) setLook((l) => (l + dir + SPOTS.length) % SPOTS.length)
+  }
+  const selectSpot = (spot: number) => {
+    setExtra(null)
+    setFocus(null)
+    setLook(spot)
+  }
+  const triggerPing = () => {
+    if (pingTimerRef.current) clearTimeout(pingTimerRef.current)
+    setPinging(true)
+    pingTimerRef.current = window.setTimeout(() => {
+      pingTimerRef.current = null
+      setPinging(false)
+    }, 3200)
+  }
+  useEffect(() => () => void (pingTimerRef.current && clearTimeout(pingTimerRef.current)), [])
   // which screen you leaned in to: the monitor is Work, the MacBook is the Lab
   const [screen, setScreen] = useState<ScreenId>('monitor')
-  // the guided tour: commentary on the first visit, the scenes you've found, the wrap
+  // self-directed discovery: stamps, margin notes, map, and finale print
   const guide = useGuide()
-  const [commentaryOn, setCommentaryOn] = useState(false)
   const [hintId, setHintId] = useState<string | null>(null)
+  const hintTimerRef = useRef<number | null>(null)
+  useEffect(() => () => void (hintTimerRef.current && clearTimeout(hintTimerRef.current)), [])
   const [wrapOpen, setWrapOpen] = useState(false)
   const [roomReady, setRoomReady] = useState(false)
   const [browsingSimple, setBrowsingSimple] = useState(() => location.hash === '#simple')
@@ -674,26 +662,77 @@ export default function App() {
     if (view !== 'room') setFocus(null)
   }, [view])
 
+  const exitToLanding = () => {
+    setExtra(null)
+    setFocus(null)
+    setHintId(null)
+    setPinging(false)
+    setWrapOpen(false)
+    guide.clearMargin()
+    setNight(false)
+    setCozy(false)
+    setWantSimple(false)
+    setBrowsingSimple(false)
+    setLandingPaused(false)
+    setHash('')
+    setView('landing')
+  }
+
   const goToLaptop = (app?: AppId, on: ScreenId = 'monitor') => {
     setExtra(null)
     setFocus(null)
-    setCommentaryOn(false)
     setHintId(null)
+    setPinging(false)
+    guide.clearMargin()
     setScreen(on)
     setInitialApp(app)
     setView('entering')
   }
 
-  // First time in the room: the director's commentary walks you around.
+  // First arrival inside the room: a single quiet welcome whisper (never hijacks the camera).
   useEffect(() => {
-    if (view === 'room' && roomReady && !guide.heardCommentary) setCommentaryOn(true)
-  }, [view, roomReady, guide.heardCommentary])
-  const endCommentary = () => {
-    setCommentaryOn(false)
-    setHintId(null)
-    guide.update({ heardCommentary: true })
+    if (view !== 'room' || !roomReady || guide.greeted) return
+    guide.update({ greeted: true })
+    guide.showMargin(
+      {
+        kind: 'welcome',
+        text: 'Tuloy ka — drag to look around, move between spots, or poke whatever catches your eye.',
+      },
+      7500,
+    )
+  }, [view, roomReady, guide.greeted]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Space bar inside the room triggers the sparkle ping to reveal undiscovered objects in view.
+  useEffect(() => {
+    if (view !== 'room' || focus || extra || wrapOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code !== 'Space' || e.repeat) return
+      if ((e.target as HTMLElement)?.closest?.('input, textarea, button, a')) return
+      e.preventDefault()
+      triggerPing()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [view, focus, extra, wrapOpen])
+
+  const seekObject = (id: string) => {
+    const obj = DISCOVERABLES.find((d) => d.id === id)
+    if (!obj) return
+    setExtra(null)
+    setFocus(null)
+    setLook(obj.spot)
+    setAim((prev) => ({ target: obj.pos, spot: obj.spot, seq: (prev?.seq ?? 0) + 1 }))
+    setHintId(id)
+    if (hintTimerRef.current) clearTimeout(hintTimerRef.current)
+    hintTimerRef.current = window.setTimeout(() => setHintId((cur) => (cur === id ? null : cur)), 3200)
+    triggerPing()
   }
-  // Every scene found: roll the credits (once), after a beat so the last card can be read.
+
+  const onExplore = () => {
+    if (guide.margin?.kind === 'welcome') guide.clearMargin()
+  }
+
+  // Every detail stamped: unveil the completion print once, after a beat.
   useEffect(() => {
     if (view !== 'room' || guide.wrapped || guide.found.length < SCENES.length) return
     const id = setTimeout(() => setWrapOpen(true), 1600)
@@ -718,9 +757,10 @@ export default function App() {
   }
 
   const card = extra ? roomExtras[extra] : null
+  const inspectPose = extra ? INSPECT_POSES[extra] ?? null : null
 
   return (
-    <div className={`app${night ? ' app--night' : ''}${reveal === 'done' ? '' : ` app--reveal-${reveal}`}`} ref={appRef}>
+    <div className={`app app--ink${night ? ' app--night' : ''}${reveal === 'done' ? '' : ` app--reveal-${reveal}`}`} ref={appRef}>
       {(view === 'landing' || view === 'arriving') && showWelcome && (
         <CursorHalftone
           variant="welcome"
@@ -733,7 +773,6 @@ export default function App() {
           <Room
             night={night}
             cozy={cozy}
-            ink={ink}
             onLamp={() => {
               // daytime: jump straight to a cozy night; at night: toggle the other lights
               if (!night) {
@@ -754,6 +793,8 @@ export default function App() {
             onOpenLaptop={(on) => goToLaptop(undefined, on)}
             screen={screen}
             hintId={view === 'room' ? hintId : null}
+            foundIds={guide.found}
+            pinging={view === 'room' && pinging}
             onDiscover={guide.discover}
             onReady={() => setRoomReady(true)}
             onOpenCredentials={() => goToLaptop('credentials')}
@@ -763,13 +804,16 @@ export default function App() {
             }}
             onExtra={setExtra}
             focus={focus}
+            inspectPose={view === 'room' ? inspectPose : null}
+            aim={aim}
             onFocus={(f) => {
               setExtra(null)
-              if (f && commentaryOn) endCommentary()
               setFocus(f)
             }}
             look={look}
             onLookRequest={turn}
+            onSpotSelect={selectSpot}
+            onExplore={onExplore}
           />
         </Suspense>
       </div>
@@ -793,7 +837,6 @@ export default function App() {
               <header className="cine-bar cine-bar--top">
                 <span className="cine-bar__name">{profile.name.replace(/ Jacob /, ' ')}</span>
                 <span className="cine-bar__right">
-                  <LookToggle ink={ink} onChange={setInk} className="cine-bar__toggle" />
                   <span className="cine-bar__place">
                     Manila <Clock />
                   </span>
@@ -802,7 +845,7 @@ export default function App() {
               <div className="welcome__card">
                 <Poster />
                 <div className="welcome__text">
-                  <h1 className="welcome__h1">I design databases, wire backends, and teach computers Taglish.</h1>
+                  <h1 className="welcome__h1">I build full-stack web apps, design databases, and teach computers Taglish.</h1>
                   <ul className="tags" aria-label="Focus">
                     <li className="tag tag--solid">Full-Stack</li>
                     <li className="tag">Databases</li>
@@ -906,22 +949,41 @@ export default function App() {
       {view === 'room' && (
         <>
           <header className="hud hud--top">
-            <div className="hud__id">
-              <span className="hud__name">{profile.name.replace(/ Jacob /, ' ')}</span>
-              <span className="hud__meta">
-                Manila <Clock />
-              </span>
+            <div className="hud__left">
+              <button
+                type="button"
+                className="hud__id hud__id--btn"
+                onClick={exitToLanding}
+                aria-label="Back to landing page"
+                title="Back to landing page"
+              >
+                <span className="hud__name">
+                  <Sparkle base="hud__star" className="hud__star--icon" />
+                  {profile.name.replace(/ Jacob /, ' ')}
+                </span>
+                <span className="hud__meta">
+                  Manila <Clock />
+                </span>
+              </button>
+              <button type="button" className="hud__link hud__pill hud__home" onClick={exitToLanding}>
+                <span aria-hidden>←</span> Home
+              </button>
             </div>
             <div className="hud__actions">
-              <ScenesSlate found={guide.found} onReplay={() => setCommentaryOn(true)} />
-              <LookToggle ink={ink} onChange={setInk} className="hud__link" />
+              <KwartoMap
+                found={guide.found}
+                spot={look}
+                onSelectSpot={selectSpot}
+                onSeekObject={seekObject}
+                onPing={triggerPing}
+              />
               {__HAS_RESUME__ && (
-                <a className="hud__link" href={RESUME_URL} target="_blank" rel="noreferrer">
+                <a className="hud__link hud__pill" href={RESUME_URL} target="_blank" rel="noreferrer">
                   Résumé
                 </a>
               )}
               <button
-                className="hud__link"
+                className="hud__link hud__pill"
                 onClick={() => {
                   setWantSimple(true)
                   setView('landing')
@@ -947,27 +1009,42 @@ export default function App() {
               </div>
             </>
           ) : (
-            <div className="hud hud--bottom">
-              {commentaryOn && (
-                <Commentary
-                  onLine={(l) => {
-                    if (l.look !== undefined) setLook(l.look)
-                    setHintId(l.hint ?? null)
+            <div className={`hud hud--bottom${card ? ' hud--with-card' : ''}`}>
+              {guide.margin && <MarginNote message={guide.margin} onDismiss={guide.clearMargin} />}
+              <div className="hud__controls">
+                <nav className="shots" aria-label="Vantage points">
+                  {SHOTS.map((name, i) => (
+                    <button
+                      key={name}
+                      className={`shot${i === look ? ' shot--on' : ''}`}
+                      onClick={() => {
+                        onExplore()
+                        selectSpot(i)
+                      }}
+                      aria-current={i === look}
+                    >
+                      <span className="shot__n">{i + 1}</span>
+                      {name}
+                    </button>
+                  ))}
+                </nav>
+                <button
+                  type="button"
+                  className={`ping-btn${pinging ? ' ping-btn--on' : ''}`}
+                  onClick={() => {
+                    onExplore()
+                    triggerPing()
                   }}
-                  onDone={endCommentary}
-                />
-              )}
-              <nav className="shots" aria-label="Look around">
-                {SHOTS.map((name, i) => (
-                  <button key={name} className={`shot${i === look ? ' shot--on' : ''}`} onClick={() => setLook(i)} aria-current={i === look}>
-                    <span className="shot__n">{i + 1}</span>
-                    {name}
-                  </button>
-                ))}
-              </nav>
+                  title="Spot hidden details (Space)"
+                  aria-label="Spot hidden details in the room"
+                >
+                  <Sparkle base="ping-btn__star" className="ping-btn__star--icon" />
+                  <span className="ping-btn__label">Spot</span>
+                </button>
+              </div>
               <span className="hud__hint">
-                <span className="hint--mouse">← → to look around · click what glows</span>
-                <span className="hint--touch">Swipe to look around · tap what glows</span>
+                <span className="hint--mouse">Drag to look 360° · Scroll to lean in · Space to spot details</span>
+                <span className="hint--touch">Drag to look around · Tap Spot for hidden details</span>
               </span>
             </div>
           )}

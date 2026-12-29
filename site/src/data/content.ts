@@ -137,7 +137,7 @@ export const education: Education[] = [
     degree: 'BS Computer Science, Major in Software Technology',
     dates: '2023 – Aug 2027 (expected)',
     notes: [
-      "First Honors Dean's List: AY 2025–2026 Term 3",
+      "First Honors Dean's List: AY 2026–2027 Term 1; AY 2025–2026 Term 3",
       "Second Honors Dean's List: AY 2025–2026 Term 1; AY 2024–2025 Term 2",
       'Undergraduate thesis: Corpus-Switch, a code-switched Filipino-English audio-visual speech dataset pipeline',
     ],
@@ -285,18 +285,18 @@ export const credentials: Credential[] = [
   {
     title: 'AWS Certified Cloud Practitioner',
     issuer: 'Amazon Web Services',
-    date: 'Aug 2026',
-    detail: 'Valid until Aug 2029',
+    date: 'Aug 21, 2026',
+    detail: 'Foundational · Valid until Aug 21, 2029',
     url: 'https://www.credly.com/badges/c3d8bdf8-5fbc-4fcd-b59e-c568a3e43f67',
   },
   {
     title: 'AWS Academy Graduate: Cloud Foundations',
     issuer: 'AWS Academy',
-    date: 'Aug 2026',
+    date: 'Aug 9, 2026',
     url: 'https://www.credly.com/badges/9670cb56-2d0a-4fba-b67e-104c3641369a',
   },
   {
-    title: "Dean's List: First Honors (AY 2025–2026 Term 3); Second Honors (AY 2025–2026 Term 1, AY 2024–2025 Term 2)",
+    title: "Dean's List: First Honors (AY 2026–2027 Term 1, AY 2025–2026 Term 3); Second Honors (AY 2025–2026 Term 1, AY 2024–2025 Term 2)",
     issuer: 'De La Salle University',
     date: '2025 – 2026',
   },
@@ -306,6 +306,7 @@ export const credentials: Credential[] = [
     date: 'Expected Aug 2027',
   },
   { title: 'Responsive Web Design Developer Certification', issuer: 'freeCodeCamp', date: '2022' },
+  { title: "Data Science Workshop: Professor Widom's Instructional Odyssey", issuer: 'De La Salle University', date: '2024' },
 ]
 
 export type Paper = { title: string; venue: string; authors: string; status?: string; links: Link[] }

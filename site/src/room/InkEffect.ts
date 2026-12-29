@@ -20,6 +20,7 @@ uniform float dotSize;     // px, halftone cell
 uniform float crease;      // edge threshold
 uniform float lift;        // brightness that counts as fully lit paper
 uniform float shade;       // brightness at/below which dots fill their cell
+uniform float invertDark;  // 0 = dark ink lines (day print), 1 = invert lines in deep shadows (night blueprint)
 
 float inv(const in vec2 uv) {
   // 1 / distance: affine across planes, like raw perspective depth but on a sane scale
@@ -51,26 +52,27 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth,
     return;
   }
 
-  // ---- shade: halftone dots on a 45° grid ----
+  // ---- shade: crisp graphic 45° risograph halftone dots (pure two-tone print) ----
   float lum = dot(inputColor.rgb, vec3(0.2126, 0.7152, 0.0722));
-  float dark = 1.0 - smoothstep(shade, lift, lum);
+  float pLum = pow(max(lum, 0.0), 0.70);
+  float dark = 1.0 - smoothstep(shade, lift, pLum);
   vec2 px = uv * resolution;
   const float k = 0.70710678;
   vec2 g = mat2(k, -k, k, k) * px / dotSize;
   vec2 cell = fract(g) - 0.5;
   // radius 0.71 covers the whole cell; sqrt keeps the inked area proportional to darkness
   float radius = 0.72 * sqrt(dark);
-  float aa = 1.0 / dotSize;
+  float aa = 0.55 / dotSize;
   float dotMask = 1.0 - smoothstep(radius - aa, radius + aa, length(cell));
-  dotMask *= step(0.02, dark);
+  dotMask *= step(0.025, dark);
   vec3 col = mix(paper, ink, dotMask);
 
-  // ---- lines ----
+  // ---- lines: crisp architectural pen outlines ----
   float c = inv(uv);
   float e = edgeAt(uv, c);
-  float line = smoothstep(crease, crease * 2.5, e);
-  // a line takes the opposite ink of what it crosses, so it shows on paper and on solid shadow alike
-  col = mix(col, mix(lineInk, paper, dotMask), line);
+  float line = smoothstep(crease, crease * 2.2, e) * 0.96;
+  float invertLine = invertDark * smoothstep(0.68, 0.86, dark);
+  col = mix(col, mix(lineInk, paper, invertLine), line);
 
   outputColor = vec4(col, max(inputColor.a, 1.0));
 }
@@ -88,23 +90,25 @@ export class InkEffect extends Effect {
         ['ink', new THREE.Uniform(new THREE.Color('#3034b8'))],
         ['lineInk', new THREE.Uniform(new THREE.Color('#16185e'))],
         ['lineWidth', new THREE.Uniform(1)],
-        ['dotSize', new THREE.Uniform(5)],
-        ['crease', new THREE.Uniform(0.02)],
-        ['lift', new THREE.Uniform(0.9)],
-        ['shade', new THREE.Uniform(0.15)],
+        ['dotSize', new THREE.Uniform(3.6)],
+        ['crease', new THREE.Uniform(0.03)],
+        ['lift', new THREE.Uniform(0.66)],
+        ['shade', new THREE.Uniform(0.04)],
+        ['invertDark', new THREE.Uniform(0)],
       ]),
     })
   }
 
-  set(o: { colors: InkColors; dpr: number; lift: number; shade: number; crease?: number }) {
+  set(o: { colors: InkColors; dpr: number; lift: number; shade: number; crease?: number; invertDark?: boolean }) {
     const u = this.uniforms
     ;(u.get('paper')!.value as THREE.Color).set(o.colors.paper)
     ;(u.get('ink')!.value as THREE.Color).set(o.colors.ink)
     ;(u.get('lineInk')!.value as THREE.Color).set(o.colors.line)
-    u.get('lineWidth')!.value = Math.max(1, o.dpr)
-    u.get('dotSize')!.value = 4.5 * o.dpr
+    u.get('lineWidth')!.value = Math.max(1, 0.92 * o.dpr)
+    u.get('dotSize')!.value = 3.6 * o.dpr
     u.get('lift')!.value = o.lift
     u.get('shade')!.value = o.shade
+    u.get('invertDark')!.value = o.invertDark ? 1 : 0
     if (o.crease !== undefined) u.get('crease')!.value = o.crease
   }
 }

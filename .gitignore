@@ -1,6 +1,12 @@
 .superpowers/
 .DS_Store
 site/node_modules/
+blender/node_modules/
+blender/baked_textures/
+blender/guitar_patch.glb
+blender/lightmaps_raw/
+blender/preview_bake/
+blender/room_baked_raw.glb
 site/dist/
 blender/__pycache__/
 .claude/

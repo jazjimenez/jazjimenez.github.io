@@ -20,13 +20,14 @@ from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, 'room_source.glb')
-OUT = os.path.join(HERE, '..', 'site', 'public', 'room')
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 def arg(name, default):
     return type(default)(args[args.index(name) + 1]) if name in args else default
-SIZE = arg('--size', 4096)        # bake resolution; saved at half size (2× supersampled = less noise)
+SIZE = arg('--size', 4096)        # bake resolution; saved at half size (or full size with --native)
 SAMPLES = arg('--samples', 384)
+NATIVE = '--native' in args
+OUT = os.path.abspath(arg('--out', os.path.join(HERE, '..', 'site', 'public', 'room')))
 
 def b(x, y, z):
     """three.js coordinates -> Blender coordinates"""
@@ -75,12 +76,12 @@ def outside_room(c):
 # leaks in along the corners. Keep them in a separate 'blocker' object that shadows the bake but is
 # never baked or exported.
 def bevel_sharp_edges(o, bm):
-    """Round off the razor-sharp edges of box-shaped furniture (real edges always catch a little light).
-    Skips the room shell, flat things, tiny parts and the already-detailed models."""
+    """Round off the razor-sharp edges of bulky box-shaped furniture (real edges catch a little light).
+    Skips the room shell, thin trims/frames (<5.5cm) that would splinter into tiny UV slivers, and detailed models."""
     if o.name in detailed or o.name.startswith(('emit_', 'nobake_')):
         return
     dims = o.dimensions
-    if max(dims) > 2.5 or min(dims) < 0.012 or len(bm.verts) > 200:
+    if max(dims) > 2.5 or min(dims) < 0.055 or len(bm.verts) > 200:
         return
     edges = [e for e in bm.edges if len(e.link_faces) == 2 and e.calc_face_angle(0) > math.radians(60)]
     if edges:
@@ -139,33 +140,45 @@ for o in targets:
 bpy.context.view_layer.objects.active = targets[0]
 bpy.ops.object.mode_set(mode='EDIT')
 bpy.ops.mesh.select_all(action='SELECT')
-bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.0, area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
+bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.0, area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
 bpy.ops.uv.select_all(action='SELECT')
 bpy.ops.uv.average_islands_scale()
-bpy.ops.uv.pack_islands(rotate=True, margin_method='FRACTION', margin=0.0015)
+bpy.ops.uv.pack_islands(rotate=True, margin_method='FRACTION', margin=0.0018)
 bpy.ops.object.mode_set(mode='OBJECT')
 log('lightmap UVs packed')
 
 # ---------------------------------------------------------------- render settings
 prefs = bpy.context.preferences.addons['cycles'].preferences
-try:
-    prefs.compute_device_type = 'METAL'
-    prefs.get_devices()
-    for d in prefs.devices:
-        d.use = True
-    scene.cycles.device = 'GPU'
-    log('using GPU:', [d.name for d in prefs.devices if d.use])
-except Exception as e:  # noqa: BLE001
-    log('GPU unavailable, using CPU:', e)
+gpu_found = False
+for backend in ('OPTIX', 'CUDA', 'HIP', 'ONEAPI', 'METAL'):
+    try:
+        prefs.compute_device_type = backend
+        prefs.get_devices()
+        gpus = [d for d in prefs.devices if d.type == backend]
+        if gpus:
+            for d in prefs.devices:
+                d.use = d.type == backend
+            scene.cycles.device = 'GPU'
+            log(f'using GPU ({backend}):', [d.name for d in gpus])
+            gpu_found = True
+            break
+    except Exception:  # noqa: BLE001
+        continue
+if not gpu_found:
+    prefs.compute_device_type = 'NONE'
+    scene.cycles.device = 'CPU'
+    log('GPU unavailable, using CPU')
 
 scene.render.engine = 'CYCLES'
 scene.cycles.samples = SAMPLES
+scene.cycles.use_adaptive_sampling = True
+scene.cycles.adaptive_threshold = 0.02
 scene.cycles.max_bounces = 6
 scene.cycles.diffuse_bounces = 4
 scene.cycles.glossy_bounces = 2
 scene.cycles.transparent_max_bounces = 8
 scene.cycles.sample_clamp_indirect = 8.0  # tame fireflies
-scene.render.bake.margin = 16
+scene.render.bake.margin = 0
 scene.render.bake.margin_type = 'EXTEND'
 
 # ---------------------------------------------------------------- materials: light-emitting bits
@@ -329,7 +342,9 @@ def setup_night(cozy=False):
     emission('emit_ceiling', (1, 0.85, 0.6), 8)
 
 # ---------------------------------------------------------------- bake
-bake_img = bpy.data.images.new('lightmap', SIZE, SIZE, float_buffer=True, alpha=False)
+bake_img = bpy.data.images.new('lightmap', SIZE, SIZE, float_buffer=True, alpha=True)
+albedo_guide_img = bpy.data.images.new('lightmap_albedo_guide', SIZE, SIZE, float_buffer=True, alpha=True)
+normal_guide_img = bpy.data.images.new('lightmap_normal_guide', SIZE, SIZE, float_buffer=True, alpha=True)
 bake_nodes = []
 for mat in {s.material for o in targets for s in o.material_slots if s.material}:
     mat.use_nodes = True
@@ -389,13 +404,38 @@ scales = {}
 def srgb_encode(x):
     return np.where(x <= 0.0031308, 12.92 * x, 1.055 * np.power(np.maximum(x, 1e-8), 1 / 2.4) - 0.055)
 
-def denoise(img, radius=2, sigma_s=1.6, sigma_r=0.22):
-    """Edge-preserving (bilateral) smoothing: removes Monte-Carlo speckle but keeps shadow edges.
-    The range term is relative to brightness, so dark corners and bright patches are treated alike."""
+def dilate_gutters(rgb, mask, iters=8):
+    """Fill empty UV gutter pixels (mask == False) cleanly from nearest valid island texels."""
+    out = rgb.copy()
+    filled = mask.copy()
+    h, w = filled.shape
+    for _ in range(iters):
+        if filled.all():
+            break
+        p_rgb = np.pad(out, ((1, 1), (1, 1), (0, 0)), mode='edge')
+        p_m = np.pad(filled.astype(np.float32), ((1, 1), (1, 1)), mode='constant', constant_values=0.0)
+        acc = np.zeros_like(out)
+        cnt = np.zeros((h, w), dtype=np.float32)
+        for dy, dx, wt in (
+            (-1, 0, 1.0), (1, 0, 1.0), (0, -1, 1.0), (0, 1, 1.0),
+            (-1, -1, 0.7), (-1, 1, 0.7), (1, -1, 0.7), (1, 1, 0.7),
+        ):
+            nm = p_m[1 + dy:1 + dy + h, 1 + dx:1 + dx + w] * wt
+            acc += p_rgb[1 + dy:1 + dy + h, 1 + dx:1 + dx + w] * nm[..., None]
+            cnt += nm
+        grow = (~filled) & (cnt > 0)
+        out[grow] = acc[grow] / cnt[grow, None]
+        filled[grow] = True
+    return out
+
+
+def denoise(img, mask=None, radius=1, sigma_s=0.9, sigma_r=0.18):
+    """Edge-preserving (bilateral) smoothing strictly inside valid UV islands so seams never bleed."""
     h, w, _ = img.shape
     lum = img @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
     pad = np.pad(img, ((radius, radius), (radius, radius), (0, 0)), mode='edge')
     lpad = np.pad(lum, radius, mode='edge')
+    mpad = np.pad(mask.astype(np.float32), radius, mode='constant', constant_values=0.0) if mask is not None else None
     acc = np.zeros_like(img)
     wsum = np.zeros_like(lum)
     for dy in range(-radius, radius + 1):
@@ -403,13 +443,18 @@ def denoise(img, radius=2, sigma_s=1.6, sigma_r=0.22):
             nb = pad[radius + dy:radius + dy + h, radius + dx:radius + dx + w]
             nl = lpad[radius + dy:radius + dy + h, radius + dx:radius + dx + w]
             wgt = np.exp(-(dx * dx + dy * dy) / (2 * sigma_s ** 2)) * np.exp(-0.5 * ((nl - lum) / (sigma_r * (lum + 0.02))) ** 2)
+            if mpad is not None:
+                wgt *= mpad[radius + dy:radius + dy + h, radius + dx:radius + dx + w]
             acc += nb * wgt[..., None]
             wsum += wgt
-    return acc / wsum[..., None]
+    out = img.copy()
+    ok = wsum > 1e-6
+    out[ok] = acc[ok] / wsum[ok, None]
+    return out
 
 
-def oidn(img):
-    """Denoise a float image with OpenImageDenoise via a throwaway compositor scene. Returns H×W×3."""
+def oidn(img, albedo_img=None, normal_img=None):
+    """Denoise a float image with OpenImageDenoise + Albedo/Normal AOV guides (zero seam bleeding)."""
     w, h = img.size
     sc = bpy.data.scenes.new('denoise')
     cam = bpy.data.objects.new('denoise_cam', bpy.data.cameras.new('denoise_cam'))
@@ -426,6 +471,14 @@ def oidn(img):
     dn.inputs['HDR'].default_value = True
     out = ng.nodes.new('NodeGroupOutput')
     ng.links.new(src.outputs['Image'], dn.inputs['Image'])
+    if albedo_img is not None:
+        alb_node = ng.nodes.new('CompositorNodeImage')
+        alb_node.image = albedo_img
+        ng.links.new(alb_node.outputs['Image'], dn.inputs['Albedo'])
+    if normal_img is not None:
+        nrm_node = ng.nodes.new('CompositorNodeImage')
+        nrm_node.image = normal_img
+        ng.links.new(nrm_node.outputs['Image'], dn.inputs['Normal'])
     ng.links.new(dn.outputs[0], out.inputs[0])
     sc.compositing_node_group = ng
     sc.render.use_compositing = True
@@ -451,38 +504,101 @@ def select_only(objs):
     bpy.context.view_layer.objects.active = objs[0]
 
 
+def bake_guides():
+    """Bake fast 1-sample Albedo + Object-Normal guides so OIDN strictly respects every UV seam & corner."""
+    t0 = time.time()
+    prev_samples = scene.cycles.samples
+    prev_adapt = scene.cycles.use_adaptive_sampling
+    scene.cycles.samples = 1
+    scene.cycles.use_adaptive_sampling = False
+    for o in cups:
+        o.hide_render = False
+    # 1. Albedo guide (diffuse color inside islands, black (0,0,0) in empty gutters)
+    for _, n in bake_nodes:
+        n.image = albedo_guide_img
+    select_only([proxy])
+    bpy.ops.object.bake(type='DIFFUSE', pass_filter={'COLOR'}, margin=0, use_clear=True)
+    if cups:
+        select_only(cups)
+        bpy.ops.object.bake(type='DIFFUSE', pass_filter={'COLOR'}, margin=0, use_clear=False)
+    # 2. Normal guide (object-space normals decoded to [-1, 1] inside islands, (0,0,0) in gutters)
+    for _, n in bake_nodes:
+        n.image = normal_guide_img
+    select_only([proxy])
+    bpy.ops.object.bake(type='NORMAL', normal_space='OBJECT', margin=0, use_clear=True)
+    if cups:
+        select_only(cups)
+        bpy.ops.object.bake(type='NORMAL', normal_space='OBJECT', margin=0, use_clear=False)
+    npx = np.empty(SIZE * SIZE * 4, dtype=np.float32)
+    normal_guide_img.pixels.foreach_get(npx)
+    n_arr = npx.reshape(SIZE, SIZE, 4)
+    valid_n = n_arr[:, :, 3] > 0.5
+    n_dec = np.zeros_like(n_arr)
+    n_dec[valid_n, :3] = n_arr[valid_n, :3] * 2.0 - 1.0
+    n_dec[valid_n, 3] = 1.0
+    normal_guide_img.colorspace_settings.name = 'Non-Color'
+    normal_guide_img.pixels.foreach_set(n_dec.ravel())
+    # Restore main lightmap target & render settings
+    for _, n in bake_nodes:
+        n.image = bake_img
+    scene.cycles.samples = prev_samples
+    scene.cycles.use_adaptive_sampling = prev_adapt
+    log(f'guides (albedo + normal) baked in {time.time() - t0:.1f}s (coverage={valid_n.mean() * 100:.1f}%)')
+
+
+bake_guides()
+
+
 def bake(label, active_cups):
     t0 = time.time()
     for o in cups:  # only this lighting's cup is in the scene
         o.hide_render = o not in active_cups
     select_only([proxy])
-    bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, margin=8, use_clear=True)
+    bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, margin=0, use_clear=True)
     if active_cups:  # then the cup itself, into the same atlas (no margin, so neighbours stay intact)
         select_only(active_cups)
         bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, margin=0, use_clear=False)
     log(f'{label}: baked in {time.time() - t0:.0f}s')
+
+    px = np.empty(SIZE * SIZE * 4, dtype=np.float32)
+    bake_img.pixels.foreach_get(px)
+    rgba = px.reshape(SIZE, SIZE, 4)
+    mask = rgba[:, :, 3] > 0.5
+    if not mask.any() or mask.all():
+        mask = rgba[:, :, :3].sum(axis=2) > 1e-6
+    # Pre-fill 2px into gutters cleanly from each island's own edge before OIDN (zero black gutter halos, zero neighbor overlap)
+    pre_rgb = dilate_gutters(rgba[:, :, :3], mask, iters=2)
+    pre_rgba = np.ones((SIZE, SIZE, 4), dtype=np.float32)
+    pre_rgba[:, :, :3] = pre_rgb
+    bake_img.pixels.foreach_set(pre_rgba.ravel())
+
     try:
-        rgb = oidn(bake_img)  # AI denoiser (OpenImageDenoise) on the full-res bake
-        log(f'{label}: denoised with OIDN')
+        rgb = oidn(bake_img, albedo_guide_img, normal_guide_img)  # guide-aware OIDN (preserves UV seams!)
+        log(f'{label}: denoised with guide-aware OIDN')
     except Exception as e:  # noqa: BLE001
-        log(f'{label}: OIDN unavailable ({e}); using the bilateral filter only')
-        px = np.empty(SIZE * SIZE * 4, dtype=np.float32)
-        bake_img.pixels.foreach_get(px)
-        rgb = px.reshape(SIZE, SIZE, 4)[:, :, :3]
-    # 2× downsample = averaging 4 samples per texel (cheap denoise)
-    half = SIZE // 2
-    rgb = rgb.reshape(half, 2, half, 2, 3).mean(axis=(1, 3))
-    rgb = denoise(rgb, radius=1, sigma_s=0.9)  # light touch-up for anything OIDN left
+        log(f'{label}: OIDN unavailable ({e}); using masked bilateral filter')
+        rgb = pre_rgb
+    # 2× downsample when supersampling (default), or keep native OIDN-denoised size when --native is passed.
+    if NATIVE:
+        out_size = SIZE
+        out_mask = mask
+    else:
+        out_size = SIZE // 2
+        rgb = rgb.reshape(out_size, 2, out_size, 2, 3).mean(axis=(1, 3))
+        out_mask = mask.reshape(out_size, 2, out_size, 2).any(axis=(1, 3))
+    # Masked bilateral polish strictly inside valid islands, then clean 4px outward margin for mipmaps!
+    rgb = denoise(rgb, mask=out_mask, radius=1, sigma_s=0.9)
+    rgb = dilate_gutters(rgb, out_mask, iters=4)
     lum = rgb @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
-    lit = lum[lum > 1e-4]
+    lit = lum[out_mask & (lum > 1e-4)]
     # Expose for the room, not the sun patch: anything brighter than 6× the median just clips
     # (it reads as blown-out sunlight anyway) and the 8-bit range goes to the interior.
     scale = float(min(np.percentile(lit, 99.5), 6 * np.median(lit))) if lit.size else 1.0
     scale = max(scale, 1e-3)
     enc = srgb_encode(np.clip(rgb / scale, 0, 1))
-    out = np.ones((half, half, 4), dtype=np.float32)
+    out = np.ones((out_size, out_size, 4), dtype=np.float32)
     out[:, :, :3] = enc
-    img = bpy.data.images.new(f'lightmap_{label}_out', half, half, alpha=False)
+    img = bpy.data.images.new(f'lightmap_{label}_out', out_size, out_size, alpha=False)
     img.colorspace_settings.name = 'Non-Color'  # values are already sRGB-encoded; write them as-is
     img.pixels.foreach_set(out.ravel())
     img.filepath_raw = os.path.join(OUT, f'lightmap_{label}.webp')
@@ -500,7 +616,7 @@ setup_night(cozy=True)
 bake('cozy', cups_night)
 
 with open(os.path.join(OUT, 'lightmaps.json'), 'w') as f:
-    json.dump({'scale': scales, 'size': SIZE // 2}, f, indent=2)
+    json.dump({'scale': scales, 'size': SIZE if NATIVE else SIZE // 2}, f, indent=2)
 
 # ---------------------------------------------------------------- export
 bpy.data.objects.remove(proxy, do_unlink=True)

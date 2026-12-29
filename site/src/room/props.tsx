@@ -14,8 +14,8 @@ import {
 } from './textures'
 import { focusTargets, SCREEN_H, SCREEN_SIZE, SCREEN_W, screens } from './screenPortal'
 import { CORK, liveCorkboard, livePoster } from './liveTextures'
-import { education, letterboxd, papers } from '../data/content'
-import { pub, pubList } from '../data/publish'
+import { credentials, letterboxd, papers, profile } from '../data/content'
+import { pub } from '../data/publish'
 import { JeepneyV2 } from './props2'
 
 export const WOOD = '#8a4b22'
@@ -456,10 +456,15 @@ export function Parol({ lit }: { lit: boolean }) {
 export function Certificates() {
   const [texA, texB] = useMemo(() => {
     const paper = papers[0]
-    const degree = education[0]
+    const aws = credentials.find((c) => /AWS Certified/i.test(c.title))
     return [
       certificateTexture('IEEE TENCON 2026 · Published paper', paper.title, [paper.authors, pub(paper.venue)]),
-      certificateTexture(degree.school, pub(degree.degree) || 'Computer Science', ['College of Computer Studies', ...pubList(degree.notes).slice(0, 1)], '#1f6b45'),
+      certificateTexture(
+        `${aws?.issuer ?? 'Amazon Web Services'} · Certification`,
+        aws?.title ?? 'AWS Certified Cloud Practitioner',
+        [`Awarded to ${profile.name}`, [aws?.date && `Issued ${aws.date}`, aws?.detail].filter(Boolean).join(' · ')],
+        '#1f4e79',
+      ),
     ]
   }, [])
   return (
