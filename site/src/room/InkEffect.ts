@@ -39,8 +39,8 @@ float edgeAt(const in vec2 uv, const in float c) {
 
 void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth, out vec4 outputColor) {
   if (depth >= 0.9999) {
-    // nothing drawn here (backdrop): plain paper, or see-through on the welcome page
-    outputColor = vec4(paper, inputColor.a);
+    // nothing drawn here (backdrop): plain paper inside the room, premultiplied see-through on the welcome page
+    outputColor = vec4(paper * inputColor.a, inputColor.a);
     // still outline the room's silhouette against the backdrop
     float n = 0.0;
     vec2 o = texelSize * lineWidth;
