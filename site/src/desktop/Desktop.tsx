@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { projects } from '../data/content'
 import type { Weather } from '../hooks/useManila'
+import { Sparkle } from '../Poster'
+import { BarcodeSticker, BaybayinSticker, GlobeSticker, MiniDiscSticker } from '../Stickers'
 import { AboutApp, ContactApp, CredentialsApp, FilmsApp, FinderApp, PapersApp, ProjectApp, ResumeApp, TagaBaybayApp, TerminalApp } from './apps'
 import { AppIcon, type IconKind } from './icons'
 
@@ -42,7 +44,7 @@ const META: Record<AppId, { title: string; icon: IconKind; w: number; h: number 
 
 type Icon = { app: AppId; label: string; icon: IconKind; arg?: string }
 
-const SETUP: Record<DesktopMode, { icons: Icon[]; dock: AppId[]; hello: string; name: string; line: string; tip: string }> = {
+const SETUP: Record<DesktopMode, { icons: Icon[]; dock: AppId[]; tag: string; hello: string; name: string; line: string; tip: string }> = {
   work: {
     icons: [
       { app: 'finder', label: 'Projects', icon: 'folder' },
@@ -52,6 +54,7 @@ const SETUP: Record<DesktopMode, { icons: Icon[]; dock: AppId[]; hello: string; 
       { app: 'contact', label: 'Contact', icon: 'contact' },
     ],
     dock: ['finder', 'about', 'resume', 'credentials', 'films', 'contact'],
+    tag: 'WORK // FULL-STACK · DATABASES · NLP',
     hello: 'Hi, I’m',
     name: 'Jaztin.',
     line: 'This is the work screen: what I build, and how to reach me.',
@@ -65,6 +68,7 @@ const SETUP: Record<DesktopMode, { icons: Icon[]; dock: AppId[]; hello: string; 
       { app: 'terminal', label: 'Terminal', icon: 'terminal' },
     ],
     dock: ['tagabaybay', 'papers', 'terminal'],
+    tag: 'LAB // FILIPINO NLP · AVSR SPEECH',
     hello: 'The',
     name: 'Lab.',
     line: 'Filipino NLP research: how English words get respelled in Filipino, and speech data for code-switched talk.',
@@ -125,11 +129,30 @@ export default function Desktop({ clock, weather, night, initialApp, onExit, mod
 
   return (
     <div className={`desktop desktop--${mode}${night ? ' desktop--night' : ''}`}>
+      {/* Risograph / Y2K print wallpaper layer: corner halftone fields, sparkles & subtle margin stickers */}
+      <div className="desktop__art" aria-hidden>
+        <div className="desktop__ht desktop__ht--a" />
+        <div className="desktop__ht desktop__ht--b" />
+        <Sparkle base="desktop__spark" className="desktop__spark--a" />
+        <Sparkle base="desktop__spark" className="desktop__spark--b" />
+        <div className="desktop__stickers">
+          {mode === 'work' ? (
+            <>
+              <GlobeSticker className="desk-st desk-st--tl" label="MNL · PH" />
+              <BarcodeSticker className="desk-st desk-st--br" code="KW-2027-MNL" tag="CAT.014" />
+            </>
+          ) : (
+            <>
+              <BaybayinSticker className="desk-st desk-st--tl" />
+              <MiniDiscSticker className="desk-st desk-st--br" label="AVSR" sub="11.3H TAGLISH" />
+            </>
+          )}
+        </div>
+      </div>
+
       <div className="menubar">
-        <span className="menubar__logo" aria-hidden>
-          {mode === 'lab' ? '◆' : '●'}
-        </span>
-        <span className="menubar__mode">{mode === 'lab' ? 'Lab' : 'Work'}</span>
+        <Sparkle base="menubar__star" className="menubar__star--icon" />
+        <span className="menubar__mode">{mode === 'lab' ? 'Kwarto Lab' : 'Kwarto OS'}</span>
         <b>{activeTitle}</b>
         <span className="menubar__item hide-sm">File</span>
         <span className="menubar__item hide-sm">View</span>
@@ -137,7 +160,7 @@ export default function Desktop({ clock, weather, night, initialApp, onExit, mod
         <span className="menubar__spacer" />
         {weather && (
           <span className="menubar__item hide-sm" title={`${weather.label} in Manila right now`}>
-            {weather.icon} {weather.temp}° Manila
+            {weather.temp}° Manila
           </span>
         )}
         <span className="menubar__item">{clock}</span>
@@ -156,10 +179,11 @@ export default function Desktop({ clock, weather, night, initialApp, onExit, mod
       </div>
 
       <div className="desktop__watermark">
+        <div className="desktop__kicker">{setup.tag}</div>
         <h1 className="desktop__hello">
           {setup.hello} <em>{setup.name}</em>
         </h1>
-        <div>{setup.line}</div>
+        <div className="desktop__line">{setup.line}</div>
         <div className="desktop__tip">{setup.tip}</div>
       </div>
 
@@ -283,9 +307,15 @@ function Window({
     >
       <header className="window__bar" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onDoubleClick={onMaximize}>
         <div className="traffic">
-          <button className="traffic__btn traffic__close" onClick={onClose} aria-label="Close" />
-          <button className="traffic__btn traffic__min" onClick={onMinimize} aria-label="Minimize" />
-          <button className="traffic__btn traffic__max" onClick={onMaximize} aria-label="Maximize" />
+          <button className="traffic__btn traffic__close" onClick={onClose} aria-label="Close" title="Close">
+            ×
+          </button>
+          <button className="traffic__btn traffic__min" onClick={onMinimize} aria-label="Minimize" title="Minimize">
+            −
+          </button>
+          <button className="traffic__btn traffic__max" onClick={onMaximize} aria-label="Maximize" title="Maximize">
+            □
+          </button>
         </div>
         <div className="window__title">{title}</div>
       </header>

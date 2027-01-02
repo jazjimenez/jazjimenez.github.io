@@ -1,3 +1,5 @@
+import { PosterCornerSticker } from './Stickers'
+
 /**
  * The title card as a printed poster, in the blue halftone of the GitHub profile: the title in
  * outlined block letters, a framed portrait over rows of outlined lettering with sparkles, and
@@ -53,6 +55,7 @@ export default function Poster() {
         <Sparkle className="poster__spark--d" />
       </div>
       <Badge />
+      <PosterCornerSticker />
     </div>
   )
 }

@@ -462,12 +462,12 @@ const outCorkTex = corkPng
 
 const monitorPng = readBakedPng('screen_monitor.png')
 const outMonitorTex = monitorPng
-  ? outDoc.createTexture('room_screen_monitor').setMimeType('image/webp').setImage(await toGrayWebp(monitorPng, 86))
+  ? outDoc.createTexture('room_screen_monitor').setMimeType('image/webp').setImage(await toGrayWebp(monitorPng, 92))
   : null
 
 const laptopPng = readBakedPng('screen_laptop.png')
 const outLaptopTex = laptopPng
-  ? outDoc.createTexture('room_screen_laptop').setMimeType('image/webp').setImage(await toGrayWebp(laptopPng, 86))
+  ? outDoc.createTexture('room_screen_laptop').setMimeType('image/webp').setImage(await toGrayWebp(laptopPng, 92))
   : null
 
 const livePosterSpec = outPosterAtlasTex

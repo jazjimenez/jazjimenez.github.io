@@ -15,15 +15,17 @@ export function FinderApp({ open }: { open: OpenApp }) {
     <div className="finder">
       <aside className="finder__side">
         <div className="finder__group">Favorites</div>
-        <button className="finder__link finder__link--on">📁 Projects</button>
+        <button className="finder__link finder__link--on">
+          <AppIcon kind="folder" size={16} /> Projects
+        </button>
         <button className="finder__link" onClick={() => open('credentials')}>
-          🎓 Credentials
+          <AppIcon kind="credentials" size={16} /> Credentials
         </button>
         <button className="finder__link" onClick={() => open('resume')}>
-          📄 Resume.pdf
+          <AppIcon kind="pdf" size={16} /> Resume.pdf
         </button>
         <button className="finder__link" onClick={() => open('about')}>
-          🙂 About Me
+          <AppIcon kind="about" size={16} /> About Me
         </button>
       </aside>
       <div className="finder__main">
@@ -143,7 +145,7 @@ export function AboutApp({ open }: { open: OpenApp }) {
     <article className="doc">
       <div className="about__head">
         <div className="about__avatar" aria-hidden>
-          {profile.shortName[0]}
+          <img src={`${import.meta.env.BASE_URL}portrait.webp`} alt="" />
         </div>
         <div>
           <h2 className="doc__title">{profile.name}</h2>
@@ -236,7 +238,9 @@ export function CredentialsApp() {
           .filter((c) => pub(c.title))
           .map((c, i) => (
           <li key={i} className="creds__item">
-            <div className="creds__icon">🎓</div>
+            <div className="creds__icon" aria-hidden>
+              <AppIcon kind="credentials" size={32} />
+            </div>
             <div>
               <div className="creds__title">{pub(c.title)}</div>
               <div className="muted">{[pub(c.issuer), pub(c.date)].filter(Boolean).join(' · ')}</div>
@@ -547,17 +551,18 @@ export function FilmsApp() {
 export function ContactApp() {
   return (
     <div className="doc">
-      <h2 className="doc__title">Say hello 👋</h2>
+      <div className="doc__eyebrow">MNL · PH · Open to good engineering teams</div>
+      <h2 className="doc__title">Say hello</h2>
       <p>I'm looking for roles in backend / database engineering and NLP. The fastest way to reach me:</p>
       <div className="doc__actions doc__actions--col">
         {realEmail(profile.email) && (
           <a className="btn btn--primary" href={`mailto:${realEmail(profile.email)}`}>
-            ✉ {realEmail(profile.email)}
+            ✦ {realEmail(profile.email)}
           </a>
         )}
         {profile.phone && (
           <a className="btn" href={telHref(profile.phone)}>
-            ☎ {profile.phone}
+            → {profile.phone}
           </a>
         )}
         {profile.links.filter(realLink).map((l) => (

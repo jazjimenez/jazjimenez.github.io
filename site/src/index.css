@@ -899,6 +899,7 @@ code,
 /* the title card */
 .welcome__card {
   position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -1387,6 +1388,7 @@ code,
   position: relative;
   min-height: 100vh;
   isolation: isolate;
+  overflow-x: clip;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1478,50 +1480,205 @@ code,
   }
 }
 
-/* ---------- desktop ---------- */
+/* ---------- desktop: risograph / Y2K print-OS (Day: cobalt & white · Night: blueprint navy & cream) ---------- */
 
 .desktop {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  color: #241c15;
-  /* a darkroom: tungsten glow from below, a red safelight in the corner */
-  background: radial-gradient(ellipse at 12% 112%, rgba(242, 169, 59, 0.95) 0%, transparent 55%),
-    radial-gradient(ellipse at 104% -8%, rgba(255, 74, 43, 0.6) 0%, transparent 48%), linear-gradient(160deg, #1d1410, #3a2116 55%, #6b3a1c);
-  --paper: #fbf8f2;
-  --ink: #241c15;
-  --muted: #7a6e62;
-  --line: #e6ddd0;
-  --chip: #f1eadf;
+  /* Day print tokens: matches the landing poster, halftone room, HUD, stickers, and 3D screens */
+  --desk-bg: #ffffff;
+  --desk-ink: #16185e;
+  --desk-blue: #3034b8;
+  --desk-muted: #4a4d9c;
+  --desk-tint: #f1f2fd;
+  --desk-grid: rgba(48, 52, 184, 0.08);
+  --desk-shadow: 6px 6px 0 rgba(48, 52, 184, 0.22);
+  --desk-shadow-sm: 3px 3px 0 rgba(48, 52, 184, 0.2);
+  --ico-ink: #3034b8;
+  --ico-paper: #ffffff;
+  --ico-tint: #dfe1fa;
+  /* window & app tokens */
+  --paper: #ffffff;
+  --ink: #16185e;
+  --muted: #4a4d9c;
+  --line: rgba(48, 52, 184, 0.22);
+  --chip: #f1f2fd;
+  --accent: #3034b8;
+  --focus: #3034b8;
+  color: var(--desk-ink);
+  /* crisp white print paper with subtle architectural drafting dots */
+  background-color: var(--desk-bg);
+  background-image: radial-gradient(circle, var(--desk-grid) 1.25px, transparent 1.25px);
+  background-size: 24px 24px;
 }
-/* the Lab (MacBook): deep teal research-at-night, with a faint baybayin letter */
+
+/* Lab (MacBook): fine engineering drafting grid paper */
 .desktop--lab {
-  background: radial-gradient(ellipse at 85% 110%, rgba(47, 143, 122, 0.85) 0%, transparent 55%),
-    radial-gradient(ellipse at -5% -10%, rgba(242, 169, 59, 0.35) 0%, transparent 45%), linear-gradient(170deg, #071513, #0f2a26 55%, #164039);
+  background-image: linear-gradient(var(--desk-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--desk-grid) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
-.desktop--lab.desktop--night {
-  background: radial-gradient(ellipse at 85% 110%, rgba(47, 143, 122, 0.55) 0%, transparent 55%),
-    radial-gradient(ellipse at -5% -10%, rgba(242, 169, 59, 0.22) 0%, transparent 45%), linear-gradient(170deg, #040b0a, #0a1c19 55%, #0f2c27);
+
+/* Night mode: architectural blueprint (warm cream ink on midnight navy, matching the night room) */
+.desktop--night {
+  --desk-bg: #16185e;
+  --desk-ink: #f4ead8;
+  --desk-blue: #f4ead8;
+  --desk-muted: rgba(244, 234, 216, 0.72);
+  --desk-tint: #1f2275;
+  --desk-grid: rgba(244, 234, 216, 0.085);
+  --desk-shadow: 6px 6px 0 rgba(5, 6, 30, 0.58);
+  --desk-shadow-sm: 3px 3px 0 rgba(5, 6, 30, 0.52);
+  --ico-ink: #f4ead8;
+  --ico-paper: #16185e;
+  --ico-tint: #252882;
+  --paper: #181a64;
+  --ink: #f4ead8;
+  --muted: rgba(244, 234, 216, 0.72);
+  --line: rgba(244, 234, 216, 0.26);
+  --chip: #22257a;
+  --accent: #f4ead8;
+  --focus: #f4ead8;
+}
+
+/* Giant outlined print watermark across the wallpaper */
+.desktop::before {
+  content: 'KWARTO';
+  position: absolute;
+  right: -1vw;
+  bottom: 24px;
+  font: 400 22vw/0.92 'Rubik Mono One', var(--display);
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 2px rgba(48, 52, 184, 0.1);
+  pointer-events: none;
+  white-space: nowrap;
+  user-select: none;
 }
 .desktop.desktop--lab::before {
-  content: 'ᜊ';
-  font: 400 52vw/1 'Noto Sans Tagalog', var(--display);
+  content: 'ᜃ᜔ᜏᜇ᜔ᜆᜓ';
+  font: 400 20vw/1 'Noto Sans Tagalog', var(--display);
   right: 2vw;
-  bottom: -14vw;
-  color: rgba(127, 224, 180, 0.06);
+  bottom: 36px;
+  color: rgba(48, 52, 184, 0.06);
+  -webkit-text-stroke: 0;
 }
-.desktop--lab .desktop__hello em {
-  color: #7fe0b4;
+.desktop--night::before {
+  -webkit-text-stroke-color: rgba(244, 234, 216, 0.09);
 }
-.desktop--lab .menubar__logo {
-  color: #7fe0b4;
+.desktop--night.desktop--lab::before {
+  color: rgba(244, 234, 216, 0.06);
 }
-.menubar__mode {
-  font: 500 11px var(--mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  opacity: 0.75;
+
+/* Risograph wallpaper layer: corner halftone fields, sparkles, subtle Y2K stickers */
+.desktop__art {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
 }
+.desktop__ht {
+  position: absolute;
+  width: min(44vmin, 420px);
+  height: min(44vmin, 420px);
+  background-image: radial-gradient(circle, var(--desk-blue) 2.2px, transparent 2.4px),
+    radial-gradient(circle, var(--desk-blue) 2.2px, transparent 2.4px);
+  background-size: 16px 16px;
+  background-position: 0 0, 8px 8px;
+  opacity: 0.24;
+}
+.desktop__ht--a {
+  top: 32px;
+  left: 0;
+  -webkit-mask: radial-gradient(circle at 0 0, #000 0, transparent 72%);
+  mask: radial-gradient(circle at 0 0, #000 0, transparent 72%);
+}
+.desktop__ht--b {
+  right: 0;
+  bottom: 0;
+  -webkit-mask: radial-gradient(circle at 100% 100%, #000 0, transparent 74%);
+  mask: radial-gradient(circle at 100% 100%, #000 0, transparent 74%);
+}
+.desktop--night .desktop__ht {
+  opacity: 0.18;
+}
+.desktop__spark {
+  position: absolute;
+  fill: var(--desk-blue);
+  opacity: 0.72;
+}
+.desktop__spark--a {
+  top: 66px;
+  left: 224px;
+  width: 24px;
+  height: 24px;
+}
+.desktop__spark--b {
+  right: 136px;
+  bottom: 132px;
+  width: 18px;
+  height: 18px;
+  fill: var(--desk-bg);
+  stroke: var(--desk-blue);
+  stroke-width: 6;
+}
+.desktop__stickers {
+  position: absolute;
+  inset: 0;
+}
+.desk-st {
+  position: absolute;
+  opacity: 0.92;
+}
+.desk-st--tl {
+  top: 52px;
+  left: 34px;
+  width: 150px;
+  transform: rotate(-7deg);
+}
+.desk-st--br {
+  right: 128px;
+  bottom: 24px;
+  width: 146px;
+  transform: rotate(5deg);
+}
+.desktop--lab .desk-st--br {
+  width: 112px;
+}
+/* Flip Y2K stickers into crisp blueprint cream-on-navy inside Night desktop */
+.desktop--night .y2k-sticker {
+  filter: drop-shadow(3px 3px 0 rgba(5, 6, 30, 0.5));
+}
+.desktop--night .st-cut {
+  fill: #16185e;
+  stroke: #16185e;
+}
+.desktop--night .st-paper {
+  fill: #16185e;
+}
+.desktop--night .st-fill,
+.desktop--night .st-block,
+.desktop--night .st-mono {
+  fill: #f4ead8;
+}
+.desktop--night .st-block--inv,
+.desktop--night .st-mono--inv,
+.desktop--night .st-mono--inv-lg,
+.desktop--night .st-mono--inv-xs,
+.desktop--night .st-baybayin {
+  fill: #16185e;
+}
+.desktop--night .st-stroke-2,
+.desktop--night .st-stroke-thin {
+  stroke: #f4ead8;
+}
+.desktop--night .st-stroke-white-thin,
+.desktop--night .st-stroke-white-dash {
+  stroke: #16185e;
+}
+
 .papers {
   margin: 8px 0 0;
   padding-left: 20px;
@@ -1530,34 +1687,14 @@ code,
   margin-bottom: 18px;
 }
 .papers__title {
-  font-weight: 600;
+  font-weight: 700;
   font-size: 16px;
 }
 .papers__authors {
   font-size: 13.5px;
   margin-top: 2px;
 }
-.desktop--night {
-  background: radial-gradient(ellipse at 12% 112%, rgba(242, 169, 59, 0.5) 0%, transparent 52%),
-    radial-gradient(ellipse at 104% -8%, rgba(255, 74, 43, 0.45) 0%, transparent 48%), linear-gradient(160deg, #0b0a09, #1a1210 60%, #2e1a12);
-  --paper: #1f1c25;
-  --ink: #efe7dc;
-  --muted: #a59a8d;
-  --line: #36313f;
-  --chip: #2c2833;
-}
-.desktop::before {
-  /* the film's title, huge and faint across the wallpaper */
-  content: 'Kwarto';
-  position: absolute;
-  right: -2vw;
-  bottom: -6vw;
-  font: 600 34vw/1 var(--display);
-  letter-spacing: -0.05em;
-  color: rgba(244, 234, 216, 0.06);
-  pointer-events: none;
-  white-space: nowrap;
-}
+
 .screen-portal {
   position: absolute;
   inset: 0;
@@ -1569,111 +1706,183 @@ code,
   pointer-events: none;
 }
 
+/* Solid ink print menubar (mirrors the 3D screen's top bar!) */
 .menubar {
   position: relative;
   z-index: 9000;
-  height: 28px;
+  height: 32px;
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 0 12px;
-  background: rgba(11, 10, 9, 0.55);
-  backdrop-filter: blur(16px);
-  color: var(--cream);
+  padding: 0 14px;
+  background: var(--desk-blue);
+  border-bottom: 2px solid var(--desk-ink);
+  color: #ffffff;
   font-size: 13px;
 }
-.menubar__logo {
-  color: var(--rec);
+.desktop--night .menubar {
+  background: #0f1148;
+  border-bottom: 2px solid var(--desk-blue);
+  color: var(--desk-ink);
+}
+.menubar__star {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+  flex: 0 0 auto;
+}
+.menubar__mode {
+  font: 700 11px var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
 }
 .menubar__item {
-  opacity: 0.92;
+  opacity: 0.88;
+  font-family: var(--mono);
+  font-size: 12px;
 }
 .menubar__spacer {
   flex: 1;
 }
 .menubar__back {
-  border: 0;
-  background: rgba(255, 255, 255, 0.18);
-  border-radius: 6px;
-  padding: 2px 10px;
+  border: 1.5px solid currentColor;
+  background: #ffffff;
+  color: #16185e;
+  border-radius: 999px;
+  padding: 2px 11px 3px;
   cursor: pointer;
-  font-size: 12.5px;
+  font: 600 12px var(--font);
+  transition: transform 0.15s, background-color 0.15s, color 0.15s;
 }
 .menubar__back:hover {
-  background: rgba(255, 255, 255, 0.3);
+  background: #16185e;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+.desktop--night .menubar__back {
+  background: var(--desk-ink);
+  color: #16185e;
+  border-color: var(--desk-ink);
+}
+.desktop--night .menubar__back:hover {
+  background: transparent;
+  color: var(--desk-ink);
 }
 
+/* Desktop icons: crisp die-cut two-tone print icons + inverted label tags */
 .desk-icons {
   position: absolute;
-  top: 44px;
-  right: 14px;
+  top: 48px;
+  right: 16px;
+  z-index: 2;
   display: grid;
-  gap: 10px;
+  gap: 12px;
 }
 .desk-icon {
-  width: 92px;
+  width: 96px;
   padding: 6px 4px;
-  border: 0;
-  border-radius: 8px;
+  border: 1.5px solid transparent;
+  border-radius: 6px;
   background: transparent;
-  color: #fff;
-  font-size: 12px;
-  font-weight: 500;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  color: var(--desk-ink);
+  font: 600 11.5px var(--mono);
+  letter-spacing: 0.01em;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   cursor: pointer;
+  transition: transform 0.15s, background-color 0.15s, border-color 0.15s;
+}
+.desk-icon span {
+  padding: 2px 7px;
+  border-radius: 2px;
+  background: var(--desk-bg);
+  border: 1.5px solid var(--desk-blue);
+  color: var(--desk-ink);
+  box-shadow: 2px 2px 0 rgba(48, 52, 184, 0.16);
+}
+.desktop--night .desk-icon span {
+  box-shadow: 2px 2px 0 rgba(5, 6, 30, 0.5);
 }
 .desk-icon:hover,
 .desk-icon:focus-visible {
-  background: rgba(255, 255, 255, 0.16);
+  transform: translateY(-2px);
+}
+.desk-icon:hover span,
+.desk-icon:focus-visible span {
+  background: var(--desk-blue);
+  color: var(--desk-bg);
 }
 .app-icon {
-  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.3));
+  display: block;
 }
 
+/* Editorial poster hero watermark on the open desktop */
 .desktop__watermark {
   position: absolute;
-  left: 40px;
-  bottom: 120px;
-  max-width: 460px;
-  color: rgba(255, 255, 255, 0.9);
+  left: 44px;
+  bottom: 112px;
+  z-index: 1;
+  max-width: 500px;
+  color: var(--desk-ink);
   font-size: 15px;
-  line-height: 1.5;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  line-height: 1.55;
   pointer-events: none;
 }
+.desktop__kicker {
+  display: inline-block;
+  margin-bottom: 12px;
+  padding: 4px 10px;
+  background: var(--desk-blue);
+  color: var(--desk-bg);
+  font: 700 11px var(--mono);
+  letter-spacing: 0.1em;
+  border-radius: 2px;
+}
 .desktop__hello {
-  font: 600 64px/1 var(--display);
-  letter-spacing: -0.04em;
-  letter-spacing: -0.01em;
-  margin: 0 0 10px;
+  font: 700 58px/1.02 var(--display);
+  letter-spacing: -0.03em;
+  margin: 0 0 12px;
+  color: var(--desk-ink);
 }
 .desktop__hello em {
-  color: var(--tungsten);
+  font-style: normal;
+  font-family: 'Rubik Mono One', var(--display);
+  font-weight: 400;
+  font-size: 0.84em;
+  color: var(--desk-blue);
+  letter-spacing: -0.04em;
+}
+.desktop__line {
+  max-width: 440px;
+  color: var(--desk-ink);
+  font-weight: 500;
 }
 .desktop__tip {
   margin-top: 10px;
-  font-size: 13px;
-  opacity: 0.75;
+  font: 500 12.5px var(--mono);
+  color: var(--desk-muted);
 }
 
+/* Floating print dock */
 .dock {
   position: absolute;
   left: 50%;
-  bottom: 10px;
+  bottom: 14px;
   transform: translateX(-50%);
   z-index: 9000;
   display: flex;
   align-items: flex-end;
-  gap: 6px;
-  padding: 7px 10px;
-  border-radius: 20px;
-  background: rgba(11, 10, 9, 0.45);
-  border: 1px solid rgba(244, 234, 216, 0.18);
-  backdrop-filter: blur(18px);
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--paper);
+  border: 2px solid var(--desk-blue);
+  box-shadow: var(--desk-shadow);
   max-width: calc(100vw - 16px);
 }
 .dock__item {
@@ -1682,66 +1891,76 @@ code,
   background: none;
   padding: 0;
   cursor: pointer;
-  transition: transform 0.18s;
+  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
   transform-origin: bottom;
 }
 .dock__item:hover {
-  transform: scale(1.25) translateY(-4px);
+  transform: scale(1.18) translateY(-5px);
 }
 .dock__tip {
   position: absolute;
-  bottom: 64px;
+  bottom: 62px;
   left: 50%;
   transform: translateX(-50%);
   padding: 3px 9px;
-  border-radius: 6px;
-  background: rgba(30, 26, 36, 0.85);
-  color: #fff;
-  font-size: 11px;
+  border-radius: 2px;
+  background: var(--desk-blue);
+  color: var(--desk-bg);
+  font: 700 11px var(--mono);
+  letter-spacing: 0.04em;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.15s;
+  transition: opacity 0.14s;
+  box-shadow: var(--desk-shadow-sm);
 }
 .dock__item:hover .dock__tip {
   opacity: 1;
 }
 .dock__dot {
   position: absolute;
-  bottom: -5px;
+  bottom: -6px;
   left: 50%;
-  width: 4px;
-  height: 4px;
-  margin-left: -2px;
-  border-radius: 50%;
-  background: #fff;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 1px;
+  transform: rotate(45deg);
+  background: var(--desk-blue);
 }
 .dock__sep {
-  width: 1px;
+  width: 2px;
   align-self: stretch;
   margin: 4px 4px;
-  background: rgba(255, 255, 255, 0.35);
+  background: var(--line);
 }
 
-/* ---------- windows ---------- */
+/* ---------- windows: classic Y2K / Mac OS 9 risograph print frames ---------- */
 
 .window {
   position: absolute;
   display: flex;
   flex-direction: column;
-  border-radius: 12px;
+  border-radius: 4px;
   overflow: hidden;
   background: var(--paper);
   color: var(--ink);
-  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.45), 0 0 0 0.5px rgba(0, 0, 0, 0.3);
-  animation: pop 0.2s ease-out;
+  border: 2px solid var(--desk-blue);
+  box-shadow: 4px 4px 0 rgba(48, 52, 184, 0.16);
+  animation: pop 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.window--active {
+  box-shadow: var(--desk-shadow);
 }
 .window--full {
   left: 0;
   right: 0;
-  top: 28px;
-  bottom: 80px;
+  top: 32px;
+  bottom: 84px;
   border-radius: 0;
+  border-left: 0;
+  border-right: 0;
+  box-shadow: none;
 }
 .window--min {
   display: none;
@@ -1749,32 +1968,46 @@ code,
 @keyframes pop {
   from {
     opacity: 0;
-    transform: scale(0.96);
+    transform: scale(0.97) translateY(6px);
   }
 }
+/* Classic horizontal pinstripe titlebar (straight off our 3D screens & WindowSticker!) */
 .window__bar {
   position: relative;
   flex: 0 0 auto;
-  height: 38px;
+  height: 36px;
   display: flex;
   align-items: center;
-  padding: 0 12px;
-  background: color-mix(in srgb, var(--paper) 88%, #000 6%);
-  border-bottom: 1px solid var(--line);
+  padding: 0 10px;
+  background: var(--desk-tint);
+  border-bottom: 2px solid var(--desk-blue);
   cursor: grab;
   user-select: none;
   touch-action: none;
+}
+.window--active .window__bar {
+  background: repeating-linear-gradient(
+      to bottom,
+      var(--desk-blue) 0,
+      var(--desk-blue) 1.5px,
+      transparent 1.5px,
+      transparent 5px
+    )
+    center / calc(100% - 20px) 18px no-repeat,
+    var(--paper);
 }
 .window__bar:active {
   cursor: grabbing;
 }
 .window__title {
   position: absolute;
-  left: 80px;
-  right: 80px;
-  text-align: center;
-  font-size: 13px;
-  font-weight: 600;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 170px);
+  padding: 2px 12px;
+  background: var(--paper);
+  font: 700 12.5px var(--mono);
+  letter-spacing: 0.03em;
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
@@ -1783,34 +2016,108 @@ code,
 .window--active .window__title {
   color: var(--ink);
 }
+/* Geometric two-tone retro window controls (no rainbow dots) */
 .traffic {
   display: flex;
-  gap: 8px;
+  gap: 6px;
+  padding-right: 10px;
+  background: var(--paper);
   z-index: 1;
 }
+.window:not(.window--active) .traffic {
+  background: var(--desk-tint);
+}
 .traffic__btn {
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  border: 0.5px solid rgba(0, 0, 0, 0.15);
+  width: 17px;
+  height: 17px;
+  border-radius: 2px;
+  border: 1.5px solid var(--desk-blue);
+  background: var(--paper);
+  color: var(--desk-blue);
   padding: 0;
+  display: grid;
+  place-items: center;
+  font: 700 12px/1 var(--mono);
   cursor: pointer;
+  transition: background-color 0.12s, color 0.12s;
+}
+.traffic__btn:hover {
+  background: var(--desk-blue);
+  color: var(--desk-bg);
 }
 .traffic__close {
-  background: var(--traffic-red);
+  background: var(--desk-blue);
+  color: var(--desk-bg);
 }
-.traffic__min {
-  background: var(--traffic-yellow);
+.traffic__close:hover {
+  background: var(--desk-ink);
+  border-color: var(--desk-ink);
+  color: var(--desk-bg);
 }
-.traffic__max {
-  background: var(--traffic-green);
+.desktop--night .traffic__close:hover {
+  background: var(--paper);
+  color: var(--desk-blue);
 }
 .window:not(.window--active) .traffic__btn {
-  background: #cfc8bd;
+  opacity: 0.55;
+  background: var(--paper);
+  color: var(--desk-blue);
 }
 .window__body {
   flex: 1;
   overflow: auto;
+}
+
+/* Desktop buttons, chips & badges unified in two-tone print ink */
+.desktop .btn {
+  border-radius: 3px;
+  border: 1.5px solid var(--desk-blue);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 2px 2px 0 rgba(48, 52, 184, 0.16);
+}
+.desktop .btn:hover {
+  background: var(--desk-blue);
+  color: var(--desk-bg);
+  box-shadow: 3px 3px 0 rgba(48, 52, 184, 0.24);
+}
+.desktop .btn--primary {
+  background: var(--desk-blue);
+  border-color: var(--desk-blue);
+  color: var(--desk-bg);
+}
+.desktop .btn--primary:hover {
+  background: var(--desk-ink);
+  border-color: var(--desk-ink);
+  color: var(--desk-bg);
+}
+.desktop--night .btn--primary:hover {
+  background: var(--paper);
+  border-color: var(--desk-blue);
+  color: var(--desk-blue);
+}
+.desktop .chip {
+  border-radius: 3px;
+  border: 1.5px solid var(--line);
+  background: var(--chip);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.desktop .chip--btn:hover {
+  border-color: var(--desk-blue);
+}
+.desktop .chip--on {
+  background: var(--desk-blue);
+  border-color: var(--desk-blue);
+  color: var(--desk-bg);
+}
+.desktop .badge {
+  border-radius: 2px;
+  border: 1.5px solid var(--desk-blue);
+  background: var(--chip);
+  color: var(--desk-blue);
+  font: 700 11.5px var(--mono);
 }
 
 /* ---------- apps ---------- */
@@ -1866,18 +2173,23 @@ code,
   display: flex;
   align-items: center;
   gap: 16px;
-  margin-bottom: 10px;
+  margin-bottom: 14px;
 }
 .about__avatar {
-  flex: 0 0 64px;
-  height: 64px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--accent);
-  color: #fff;
-  font-size: 28px;
-  font-weight: 700;
+  flex: 0 0 68px;
+  height: 68px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--desk-tint);
+  border: 2px solid var(--desk-blue);
+  box-shadow: var(--desk-shadow-sm);
+}
+.about__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
 }
 
 .finder {
@@ -1885,73 +2197,101 @@ code,
   height: 100%;
 }
 .finder__side {
-  flex: 0 0 170px;
+  flex: 0 0 176px;
   padding: 12px 8px;
-  background: color-mix(in srgb, var(--paper) 90%, #8a6a4a 10%);
-  border-right: 1px solid var(--line);
+  background: var(--desk-tint);
+  border-right: 1.5px solid var(--line);
 }
 .finder__group {
-  font-size: 11px;
-  font-weight: 600;
+  font: 700 10.5px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
   color: var(--muted);
-  padding: 4px 8px;
+  padding: 4px 8px 8px;
 }
 .finder__link {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   width: 100%;
   text-align: left;
-  border: 0;
+  border: 1.5px solid transparent;
   background: none;
   padding: 6px 8px;
-  border-radius: 6px;
+  border-radius: 3px;
   font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
   cursor: pointer;
 }
-.finder__link:hover,
+.finder__link:hover {
+  border-color: var(--line);
+  background: var(--paper);
+}
 .finder__link--on {
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  background: var(--desk-blue);
+  border-color: var(--desk-blue);
+  color: var(--desk-bg);
+  --ico-ink: var(--desk-bg);
+  --ico-paper: var(--desk-blue);
+  --ico-tint: var(--desk-blue);
+}
+.finder__link--on:hover {
+  background: var(--desk-blue);
+  border-color: var(--desk-blue);
+  color: var(--desk-bg);
 }
 .finder__main {
   flex: 1;
-  padding: 12px 16px;
+  padding: 14px 16px;
   overflow: auto;
 }
 .finder__path {
-  font-size: 12px;
+  font: 600 11.5px var(--mono);
   color: var(--muted);
-  margin-bottom: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--line);
 }
 .finder__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+  gap: 10px;
 }
 .finder__item {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   padding: 12px 6px;
-  border: 0;
-  border-radius: 10px;
+  border: 1.5px solid transparent;
+  border-radius: 4px;
   background: none;
   cursor: pointer;
   text-align: center;
+  transition: transform 0.14s, background-color 0.14s, border-color 0.14s;
 }
 .finder__item:hover {
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  background: var(--desk-tint);
+  border-color: var(--desk-blue);
+  transform: translateY(-2px);
 }
 .finder__item--ghost {
-  opacity: 0.45;
+  opacity: 0.42;
   cursor: default;
+}
+.finder__item--ghost:hover {
+  background: none;
+  border-color: transparent;
+  transform: none;
 }
 .finder__name {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.25;
 }
 .finder__meta {
-  font-size: 11.5px;
+  font: 600 11px var(--mono);
   color: var(--muted);
 }
 
@@ -1971,14 +2311,15 @@ code,
   position: relative;
   overflow: hidden;
   aspect-ratio: 2 / 3;
-  border-radius: 6px;
+  border-radius: 3px;
+  border: 1.5px solid var(--desk-blue);
   display: flex;
   align-items: flex-end;
   padding: 8px;
   font-weight: 700;
   font-size: 13px;
   line-height: 1.15;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--desk-shadow-sm);
   transition: transform 0.15s;
 }
 .films__item:hover .films__poster {
@@ -2059,16 +2400,19 @@ code,
 }
 .creds__item {
   display: flex;
+  align-items: flex-start;
   gap: 14px;
   padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 4px;
+  background: var(--paper);
 }
 .creds__icon {
-  font-size: 24px;
+  flex: 0 0 auto;
+  margin-top: 2px;
 }
 .creds__title {
-  font-weight: 600;
+  font-weight: 700;
 }
 .creds__detail {
   font-size: 13px;
@@ -2087,14 +2431,15 @@ code,
   flex: 1;
   min-width: 0;
   padding: 10px 14px;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  background: var(--chip);
+  border-radius: 3px;
+  border: 1.5px solid var(--desk-blue);
+  background: var(--paper);
   color: var(--ink);
-  font: 500 17px var(--font);
+  font: 600 17px var(--mono);
 }
 .tb__input:focus {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--desk-blue);
+  outline-offset: 2px;
 }
 .tb__examples {
   display: flex;
@@ -2116,8 +2461,9 @@ code,
   align-items: start;
 }
 .tb__label {
-  font: 600 12px var(--mono);
+  font: 700 11.5px var(--mono);
   color: var(--muted);
+  text-transform: uppercase;
 }
 .tb__tokens {
   display: flex;
@@ -2126,7 +2472,8 @@ code,
 }
 .tb__tok {
   padding: 2px 8px;
-  border-radius: 6px;
+  border-radius: 3px;
+  border: 1px solid var(--line);
   background: var(--chip);
   font-family: var(--mono);
 }
@@ -2142,8 +2489,9 @@ code,
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  padding: 4px 10px;
-  border-radius: 6px;
+  padding: 5px 10px;
+  border-radius: 3px;
+  border-left: 3px solid var(--desk-blue);
   background: var(--chip);
   font-size: 13px;
   animation: rise 0.2s ease-out;
@@ -2153,13 +2501,20 @@ code,
 }
 .tb__out {
   margin-top: 6px;
-  font-size: 30px;
-  font-weight: 700;
+  padding: 10px 14px;
+  border: 2px solid var(--desk-blue);
+  border-radius: 3px;
+  font: 700 28px/1.15 var(--mono);
   color: var(--muted);
-  transition: color 0.3s;
+  transition: background-color 0.25s, color 0.25s;
 }
 .tb__out--on {
-  color: var(--accent);
+  background: var(--desk-blue);
+  color: var(--desk-bg);
+}
+.tb__out--on .muted {
+  color: var(--desk-bg);
+  opacity: 0.72;
 }
 .tb__out .muted {
   font-size: 16px;
@@ -2171,21 +2526,26 @@ code,
 }
 .tb__missing {
   padding: 14px;
-  border-radius: 10px;
+  border-radius: 4px;
+  border: 1.5px solid var(--line);
   background: var(--chip);
 }
 .tb__foot {
   margin-top: 18px;
-  font-size: 11.5px;
+  font: 500 11px var(--mono);
 }
 
+/* Blueprint midnight-navy print terminal */
 .term {
   min-height: 100%;
-  padding: 10px 12px;
-  background: #1b1e23;
-  color: #d8dee6;
-  font: 13px/1.5 var(--mono);
+  padding: 12px 14px;
+  background: #16185e;
+  color: #f4ead8;
+  font: 13px/1.55 var(--mono);
   cursor: text;
+}
+.desktop--night .term {
+  background: #0d0f42;
 }
 .term__line {
   margin: 0;
@@ -2194,10 +2554,12 @@ code,
   font: inherit;
 }
 .term__line--err {
-  color: var(--term-red);
+  color: #ffffff;
+  text-decoration: underline wavy rgba(244, 234, 216, 0.7);
 }
 .term__prompt {
-  color: var(--term-green);
+  color: #ffffff;
+  font-weight: 700;
 }
 .term__form {
   display: flex;
@@ -2210,7 +2572,7 @@ code,
   background: transparent;
   color: inherit;
   font: inherit;
-  caret-color: var(--term-green);
+  caret-color: #f4ead8;
 }
 
 /* ---------- simple version: the press kit ---------- */
@@ -2238,6 +2600,7 @@ code,
 .simple-section,
 body:has(> #root > .sv) {
   background: url('./assets/halftone-strip.svg') repeat-x 0 0 / auto 180px, #ffffff; /* the ink's own dot size and pitch, so the transition runs straight into it */
+  overflow-x: clip;
 }
 .sv :focus-visible {
   outline-color: var(--hot);
@@ -2731,6 +3094,7 @@ body:has(> #root > .sv) {
 
 /* sections: a small blue label over a hairline, like a CV */
 .sv-sec {
+  position: relative;
   margin-top: 48px;
 }
 .sv-sec > h2 {
@@ -2907,6 +3271,10 @@ body:has(> #root > .sv) {
 
 @media (max-width: 720px) {
   .hide-sm {
+    display: none;
+  }
+  .desktop__stickers,
+  .desktop__spark {
     display: none;
   }
   .desktop__watermark {
@@ -3822,7 +4190,382 @@ body:has(> #root > .sv) {
     transform: translate(-50%, -50%);
   }
   .slate--bump,
-  .room-ping--on {
+  .room-ping--on,
+  .st-spin-slow {
     animation: none;
+  }
+}
+
+/* ---------- Y2K blue-and-white die-cut stickers (landing page + simple version margins) ---------- */
+
+.y2k-sticker,
+.poster__corner-sticker {
+  display: block;
+  overflow: visible;
+  user-select: none;
+  filter: drop-shadow(2px 3px 0 rgba(48, 52, 184, 0.16));
+}
+
+.st-cut {
+  fill: #ffffff;
+  stroke: #ffffff;
+  stroke-width: 6;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+}
+.st-paper {
+  fill: #ffffff;
+}
+.st-fill {
+  fill: var(--halftone);
+}
+.st-none {
+  fill: none;
+}
+.st-stroke-2 {
+  stroke: var(--halftone);
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.st-stroke-thin {
+  stroke: var(--halftone);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.st-stroke-white-thin {
+  stroke: #ffffff;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.st-stroke-white-dash {
+  stroke: #ffffff;
+  stroke-width: 1.6;
+  stroke-dasharray: 4 3;
+}
+
+.st-block {
+  font: 400 22px/1 'Rubik Mono One', var(--font);
+  fill: var(--halftone);
+  letter-spacing: -0.02em;
+}
+.st-block--inv {
+  fill: #ffffff;
+}
+.st-block--burst {
+  font-size: 18px;
+}
+.st-block--oval {
+  font-size: 12.5px;
+  letter-spacing: -0.04em;
+}
+.st-block--sm {
+  font-size: 15px;
+}
+.st-block--xs {
+  font-size: 13.5px;
+}
+.st-block--md {
+  font-size: 13px;
+  letter-spacing: -0.02em;
+}
+.st-mono {
+  font: 600 11px/1 var(--mono);
+  fill: var(--halftone);
+  letter-spacing: 0.06em;
+}
+.st-mono--sm {
+  font-size: 10.5px;
+}
+.st-mono--xs {
+  font-size: 9px;
+}
+.st-mono--xxs {
+  font-size: 8.5px;
+  letter-spacing: 0.03em;
+}
+.st-mono--inv {
+  fill: #ffffff;
+  font-size: 10px;
+}
+.st-mono--inv-lg {
+  fill: #ffffff;
+  font-size: 12px;
+}
+.st-mono--inv-xs {
+  fill: #ffffff;
+  font-size: 8.5px;
+}
+.st-baybayin {
+  font: 500 21px/1 'Noto Sans Tagalog', var(--font);
+  fill: #ffffff;
+}
+.st-cd-txt {
+  font: 400 11.5px/1 'Rubik Mono One', var(--font);
+  fill: #ffffff;
+  stroke: var(--halftone);
+  stroke-width: 2.5;
+  paint-order: stroke fill;
+  letter-spacing: 0.03em;
+}
+.st-cd-sub {
+  font: 600 9.5px/1 var(--mono);
+  fill: #ffffff;
+  stroke: var(--halftone);
+  stroke-width: 2.2;
+  paint-order: stroke fill;
+  letter-spacing: 0.12em;
+}
+.st-spin-slow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: badge-spin 36s linear infinite;
+}
+
+/* Poster bottom-left die-cut pill sticker (scales cleanly with the poster's cqw) */
+.poster__corner-sticker {
+  position: absolute;
+  left: -8cqw;
+  bottom: -4.5cqw;
+  width: 44cqw;
+  transform: rotate(-8deg);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: auto;
+}
+
+/* Landing page peripheral Y2K stickers */
+.welcome__stickers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.welcome-st {
+  position: absolute;
+  pointer-events: auto;
+  transform: rotate(var(--st-rot, 0deg));
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), filter 0.22s ease;
+}
+.welcome-st--globe {
+  top: calc(var(--bar-h) + 22px);
+  right: clamp(22px, 4vw, 66px);
+  width: clamp(128px, 11.5vw, 166px);
+  --st-rot: -7deg;
+  --st-rot-h: -2deg;
+}
+.welcome-st--orbit {
+  top: 46%;
+  right: clamp(14px, 2.4vw, 44px);
+  width: clamp(82px, 7.2vw, 112px);
+  --st-rot: 10deg;
+  --st-rot-h: 16deg;
+}
+.welcome-st--cd {
+  right: clamp(26px, 4.2vw, 72px);
+  bottom: calc(var(--bar-h) + 18px);
+  width: clamp(104px, 9.2vw, 134px);
+  --st-rot: 8deg;
+  --st-rot-h: 2deg;
+}
+.welcome-st--barcode {
+  right: clamp(168px, 14.5vw, 232px);
+  bottom: calc(var(--bar-h) + 14px);
+  width: clamp(118px, 10vw, 148px);
+  --st-rot: -5deg;
+  --st-rot-h: -1deg;
+}
+
+/* Hide second bottom-right sticker on narrower desktops so the right corner never crowds the scroll pill */
+@media (max-width: 1180px) {
+  .welcome-st--barcode {
+    display: none;
+  }
+}
+@media (max-width: 960px), (max-aspect-ratio: 19/20) {
+  .welcome-st--orbit,
+  .welcome-st--cd {
+    display: none;
+  }
+  .welcome-st--globe {
+    width: 116px;
+    top: calc(var(--bar-h) + 10px);
+    right: 16px;
+  }
+}
+@media (max-width: 720px), (max-aspect-ratio: 19/20) {
+  .welcome-st--globe {
+    display: none;
+  }
+}
+
+/* Simple version (CV) left and right side margin stickers */
+.sv-st {
+  position: absolute;
+  z-index: 2;
+  pointer-events: auto;
+  transform: rotate(var(--st-rot, 0deg));
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), filter 0.22s ease;
+}
+.sv-st--l {
+  right: calc(100% + clamp(24px, 3.2vw, 58px));
+}
+.sv-st--r {
+  left: calc(100% + clamp(24px, 3.2vw, 58px));
+}
+
+/* Per-section placement & sizes */
+.sv-st--baybayin {
+  top: 56px;
+  width: 152px;
+  --st-rot: -8deg;
+  --st-rot-h: -3deg;
+}
+.sv-st--starburst {
+  top: 26px;
+  width: 122px;
+  --st-rot: 10deg;
+  --st-rot-h: 16deg;
+}
+.sv-st--barcode {
+  top: 32px;
+  width: 158px;
+  --st-rot: -5deg;
+  --st-rot-h: -1deg;
+}
+.sv-st--orbit {
+  top: 116px;
+  width: 116px;
+  --st-rot: 9deg;
+  --st-rot-h: 15deg;
+}
+.sv-st--window {
+  top: 40px;
+  width: 162px;
+  --st-rot: 6deg;
+  --st-rot-h: 1deg;
+}
+.sv-st--globe {
+  top: 42%;
+  width: 164px;
+  --st-rot: -7deg;
+  --st-rot-h: -2deg;
+}
+.sv-st--tape-exp {
+  bottom: 36px;
+  width: 168px;
+  --st-rot: -5deg;
+  --st-rot-h: -1deg;
+}
+.sv-st--oval {
+  top: 42px;
+  width: 166px;
+  --st-rot: -7deg;
+  --st-rot-h: -2deg;
+}
+.sv-st--cd {
+  top: 22%;
+  width: 134px;
+  --st-rot: 9deg;
+  --st-rot-h: 3deg;
+}
+.sv-st--floppy {
+  top: 44%;
+  width: 118px;
+  --st-rot: 7deg;
+  --st-rot-h: 1deg;
+}
+.sv-st--orbit-proj {
+  top: 63%;
+  width: 116px;
+  --st-rot: -11deg;
+  --st-rot-h: -5deg;
+}
+.sv-st--barcode-proj {
+  top: 78%;
+  width: 154px;
+  --st-rot: -6deg;
+  --st-rot-h: -1deg;
+}
+.sv-st--window-proj {
+  bottom: 44px;
+  width: 160px;
+  --st-rot: 5deg;
+  --st-rot-h: 0deg;
+}
+.sv-st--research {
+  top: 10px;
+  width: 120px;
+  --st-rot: -10deg;
+  --st-rot-h: -4deg;
+}
+.sv-st--tape {
+  top: 38px;
+  width: 170px;
+  --st-rot: -5deg;
+  --st-rot-h: 0deg;
+}
+.sv-st--crest {
+  top: 16px;
+  width: 122px;
+  --st-rot: 8deg;
+  --st-rot-h: 14deg;
+}
+.sv-st--ticket {
+  top: 24px;
+  width: 162px;
+  --st-rot: -6deg;
+  --st-rot-h: -1deg;
+}
+.sv-st--md {
+  top: 84px;
+  width: 122px;
+  --st-rot: 7deg;
+  --st-rot-h: 1deg;
+}
+
+@media (hover: hover) {
+  .poster__corner-sticker:hover {
+    transform: rotate(-3deg) scale(1.06) translateY(-2px);
+  }
+  .welcome-st:hover,
+  .sv-st:hover {
+    transform: rotate(var(--st-rot-h, 0deg)) scale(1.07) translateY(-3px);
+    filter: drop-shadow(4px 6px 0 rgba(48, 52, 184, 0.22));
+  }
+}
+
+/* Medium desktop: tuck side stickers neatly closer and slightly scaled so they stay inside the viewport */
+@media (max-width: 1260px) {
+  .sv-st--l {
+    right: calc(100% + 16px);
+    transform-origin: right center;
+    transform: scale(0.8) rotate(var(--st-rot, 0deg));
+  }
+  .sv-st--r {
+    left: calc(100% + 16px);
+    transform-origin: left center;
+    transform: scale(0.8) rotate(var(--st-rot, 0deg));
+  }
+  @media (hover: hover) {
+    .sv-st--l:hover,
+    .sv-st--r:hover {
+      transform: scale(0.86) rotate(var(--st-rot-h, 0deg)) translateY(-2px);
+    }
+  }
+}
+
+/* Tablets & phones: hide side margin stickers so the CV stays clean with zero crowding */
+@media (max-width: 1080px) {
+  .sv-st {
+    display: none;
+  }
+}
+
+@media print {
+  .sv-st,
+  .welcome__stickers,
+  .poster__corner-sticker {
+    display: none !important;
   }
 }

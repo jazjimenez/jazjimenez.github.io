@@ -1,6 +1,21 @@
 import { credentials, education, experience, letterboxd, papers, profile, projects, skills } from '../data/content'
 import { isPublicProject, pub, pubList, realEmail, realLink, shortUrl, telHref } from '../data/publish'
 import { Sparkle } from '../Poster'
+import {
+  BarcodeSticker,
+  BaybayinSticker,
+  CdSticker,
+  CheckTapeSticker,
+  CrestSticker,
+  CyberOrbitSticker,
+  FilmTicketSticker,
+  FloppySticker,
+  GlobeSticker,
+  MiniDiscSticker,
+  OvalSticker,
+  StarburstSticker,
+  WindowSticker,
+} from '../Stickers'
 
 const RESUME_URL = `${import.meta.env.BASE_URL}${profile.resume}`
 
@@ -33,6 +48,8 @@ export default function Plain({
   return (
     <main className="sv" aria-label={`${profile.name}: profile`}>
       <header className="sv-head">
+        <BaybayinSticker className="sv-st sv-st--l sv-st--baybayin" />
+        <StarburstSticker className="sv-st sv-st--r sv-st--starburst" top="100%" bottom="MNL" />
         <div className="sv-top">
           {webgl && roomReady && onBackToLanding ? (
             <button type="button" className="sv-back" onClick={onBackToLanding}>
@@ -93,6 +110,8 @@ export default function Plain({
       </header>
 
       <section className="sv-sec" aria-labelledby="sv-summary">
+        <BarcodeSticker className="sv-st sv-st--l sv-st--barcode" code="CV-2027-PH" tag="PRESS KIT" />
+        <CyberOrbitSticker className="sv-st sv-st--r sv-st--orbit" />
         <h2 id="sv-summary">
           Summary
         </h2>
@@ -118,6 +137,9 @@ export default function Plain({
       </section>
 
       <section className="sv-sec" aria-labelledby="sv-experience">
+        <WindowSticker className="sv-st sv-st--r sv-st--window" title="WEB.DEV" line1="> DEPLOY AWS" line2="  STATUS: 200" />
+        <GlobeSticker className="sv-st sv-st--l sv-st--globe" label="DLSU · MNL" />
+        <CheckTapeSticker className="sv-st sv-st--r sv-st--tape-exp" label="SCRUM ★ AWS ★ CMS" />
         <h2 id="sv-experience">
           Experience &amp; leadership
         </h2>
@@ -146,6 +168,12 @@ export default function Plain({
       </section>
 
       <section className="sv-sec" aria-labelledby="sv-projects">
+        <OvalSticker className="sv-st sv-st--l sv-st--oval" text="TAGLISH NLP" sub="TENCON 2026 ★" />
+        <CdSticker className="sv-st sv-st--r sv-st--cd" title="CORPUS.ISO" sub="11.3H · AVSR" />
+        <FloppySticker className="sv-st sv-st--l sv-st--floppy" label="SQL.DB" sub="POSTGRES" />
+        <CyberOrbitSticker className="sv-st sv-st--r sv-st--orbit-proj" />
+        <BarcodeSticker className="sv-st sv-st--l sv-st--barcode-proj" code="HAKBANG-PH" tag="VENTURE" />
+        <WindowSticker className="sv-st sv-st--r sv-st--window-proj" title="KWARTO.3D" line1="> THREE + R2" line2="  EDGE: LIVE" />
         <h2 id="sv-projects">
           Projects
         </h2>
@@ -188,6 +216,7 @@ export default function Plain({
       </section>
 
       <section className="sv-sec" aria-labelledby="sv-research">
+        <StarburstSticker className="sv-st sv-st--r sv-st--research" top="IEEE" bottom="TENCON" />
         <h2 id="sv-research">
           Research &amp; publications
         </h2>
@@ -214,6 +243,7 @@ export default function Plain({
       </section>
 
       <section className="sv-sec" aria-labelledby="sv-skills">
+        <CheckTapeSticker className="sv-st sv-st--l sv-st--tape" label="CODE ★ DATA ★ CLOUD" />
         <h2 id="sv-skills">
           Skills
         </h2>
@@ -228,6 +258,7 @@ export default function Plain({
       </section>
 
       <section className="sv-sec" aria-labelledby="sv-education">
+        <CrestSticker className="sv-st sv-st--r sv-st--crest" top="DLSU · CS" year="'27" />
         <h2 id="sv-education">
           Education{otherCreds.length > 0 && <> &amp; credentials</>}
         </h2>
@@ -263,6 +294,8 @@ export default function Plain({
       </section>
 
       <section className="sv-sec" aria-labelledby="sv-about">
+        <FilmTicketSticker className="sv-st sv-st--l sv-st--ticket" />
+        <MiniDiscSticker className="sv-st sv-st--r sv-st--md" label="AVSR" sub="FILM + MUSIC" />
         <h2 id="sv-about">
           About me
         </h2>

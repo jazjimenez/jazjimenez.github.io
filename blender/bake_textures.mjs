@@ -32,7 +32,7 @@ const BAKE_HTML = `<!doctype html>
   <meta charset="UTF-8" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Caveat:wght@500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Noto+Sans+Tagalog&family=Rubik+Mono+One&family=Caveat:wght@500;600&display=swap" rel="stylesheet" />
 </head>
 <body>
 <script type="module">
@@ -43,18 +43,23 @@ const BAKE_HTML = `<!doctype html>
 
   window.__BAKE_PROMISE__ = (async () => {
     const fontsToLoad = [
-      '600 42px Caveat',
-      '600 38px Caveat',
-      '500 21px "JetBrains Mono"',
-      '700 14px "JetBrains Mono"',
-      '600 17px "JetBrains Mono"',
-      '500 19px "JetBrains Mono"',
-      '800 22px Inter',
-      '800 64px Inter',
-      '600 18px Inter',
-      '500 16px Inter',
+      ['600 42px Caveat'],
+      ['600 38px Caveat'],
+      ['400 58px "Rubik Mono One"'],
+      ['400 44px "Rubik Mono One"'],
+      ['400 20px "Noto Sans Tagalog"', 'ᜃ᜔ᜏᜇ᜔ᜆᜓ'],
+      ['500 21px "JetBrains Mono"'],
+      ['700 28px "JetBrains Mono"'],
+      ['800 28px "JetBrains Mono"'],
+      ['700 14px "JetBrains Mono"'],
+      ['600 17px "JetBrains Mono"'],
+      ['500 19px "JetBrains Mono"'],
+      ['800 22px Inter'],
+      ['800 64px Inter'],
+      ['600 18px Inter'],
+      ['500 16px Inter'],
     ]
-    await Promise.allSettled(fontsToLoad.map((f) => document.fonts.load(f)))
+    await Promise.allSettled(fontsToLoad.map(([f, sample]) => (sample ? document.fonts.load(f, sample) : document.fonts.load(f))))
     await document.fonts.ready
 
     // Build corkboard and wait if any local corkboard photos are configured

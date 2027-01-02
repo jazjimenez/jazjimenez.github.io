@@ -9,6 +9,7 @@ import { useManilaClock, useManilaWeather } from './hooks/useManila'
 import Plain from './plain/Plain'
 import Poster, { Sparkle } from './Poster'
 import CursorHalftone from './CursorHalftone'
+import { BarcodeSticker, CdSticker, CyberOrbitSticker, GlobeSticker } from './Stickers'
 import { drawInk } from './inkTransition'
 import type { AimRequest } from './room/FirstPersonRig'
 import type { RoomExtraKey } from './room/Room'
@@ -222,6 +223,8 @@ function clearLandingLayers(app: HTMLElement) {
   if (bottom) bottom.style.opacity = ''
   const corners = q('.frame-corners')
   if (corners) corners.style.opacity = ''
+  const stickers = q('.welcome__stickers')
+  if (stickers) stickers.style.opacity = ''
 }
 
 /**
@@ -288,6 +291,7 @@ function applyLandingProgress(app: HTMLElement, p: number, paintInk = true) {
   set(q('.cine-bar--top'), `translate3d(0, ${(-100 * Math.min(1, 2 * p)).toFixed(1)}%, 0)`, null)
   set(q('.cine-bar--bottom'), null, 1 - 4 * p)
   set(q('.frame-corners'), null, 1 - 3 * p)
+  set(q('.welcome__stickers'), null, 1 - 2.6 * p)
   // the hand-off itself: halftone ink rises from the bottom, then clears top-down onto the simple version
   if (paintInk) {
     const ink = q('.ink') as HTMLCanvasElement | null
@@ -834,6 +838,12 @@ export default function App() {
               <Sparkle base="twinkle" className="twinkle--a" />
               <Sparkle base="twinkle" className="twinkle--b" />
               <Sparkle base="twinkle" className="twinkle--c" />
+              <div className="welcome__stickers" aria-hidden>
+                <GlobeSticker className="welcome-st welcome-st--globe" label="MNL · PH" />
+                <CyberOrbitSticker className="welcome-st welcome-st--orbit" />
+                <CdSticker className="welcome-st welcome-st--cd" title="KWARTO.ISO" sub="700MB · CD-R" />
+                <BarcodeSticker className="welcome-st welcome-st--barcode" code="KW-2027-MNL" tag="CAT.014" />
+              </div>
               <header className="cine-bar cine-bar--top">
                 <span className="cine-bar__name">{profile.name.replace(/ Jacob /, ' ')}</span>
                 <span className="cine-bar__right">
